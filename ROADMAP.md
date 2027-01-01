@@ -3,8 +3,8 @@
 > **Visión:** una aplicación personal de cartera de dividendos privada, instalable y fiable, con control del usuario sobre sus datos y cálculos financieros transparentes.
 
 **Última revisión:** 1 de enero de 2027  
-**Versión declarada:** 0.10.1 · Liquid Glass Polish  
-**Validación:** consultar las pruebas de este repositorio.
+**Versión declarada:** 0.10.4 · Accesibilidad y usabilidad  
+**Validación:** consultar las ejecuciones de CI de este repositorio.
 
 [Volver al README](README.md) · [Historial de cambios](#hitos-entregados) · [Próximas prioridades](#próximas-prioridades)
 
@@ -29,16 +29,16 @@
 | Hito | Resultado | Referencia |
 | --- | --- | --- |
 | 0.8.0–0.8.4 | Mercado, contabilidad, importación robusta, exportación ICS | Historial del README |
-| 0.9.0 | Respaldo cifrado y backend opcional de sincronización | PR #5 |
-| 0.9.1 | Concentración, exposición y solapamiento de fondos con composiciones manuales (interfaz retirada en 0.9.2) | PR #6 |
-| PWA unificada | Offline integrado en la aplicación principal | PR #9 |
-| Emerald | Renovación visual, cuenta y recuperación local | PR #10 |
-| Informes y personalización | Temas, buscador local, avisos, estadísticas y aportaciones | PR #11 |
-| Copias portátiles | Cifrado, recuperación y alternativa de descarga para Drive | PR #12, PR #13 |
-| Fiabilidad de compilación | Huella de caché reproducible y rechazo de comisiones/impuestos positivos | PR #14 |
-| Calendario prioritario | Recordatorios secundarios y plegados | PR #16 |
-| 0.9.2 · Cartera simplificada | Resumen, inversiones y tres análisis; retirada de los paneles de composición y concentración | PR #17 |
-| Seguridad y fiabilidad (0.9.6) | Limitadores registrados, CSP Report-Only, control de magnitud y recuperación local; limpieza CI | PR #29, PR #30, PR #32, PR #33 |
+| 0.9.0 | Respaldo cifrado y backend opcional de sincronización | Historial de versiones |
+| 0.9.1 | Concentración, exposición y solapamiento de fondos con composiciones manuales (interfaz retirada en 0.9.2) | Historial de versiones |
+| PWA unificada | Offline integrado en la aplicación principal | Historial de versiones |
+| Emerald | Renovación visual, cuenta y recuperación local | Historial de versiones |
+| Informes y personalización | Temas, buscador local, avisos, estadísticas y aportaciones | Historial de versiones |
+| Copias portátiles | Cifrado, recuperación y alternativa de descarga para Drive | Historial de versiones |
+| Fiabilidad de compilación | Huella de caché reproducible y rechazo de comisiones/impuestos positivos | Historial de versiones |
+| Calendario prioritario | Recordatorios secundarios y plegados | Historial de versiones |
+| 0.9.2 · Cartera simplificada | Resumen, inversiones y tres análisis; retirada de los paneles de composición y concentración | Historial de versiones |
+| Seguridad y fiabilidad (0.9.6) | Limitadores registrados, CSP Report-Only, control de magnitud y recuperación local; limpieza CI | Historial de versiones |
 
 La versión 0.9.5 moderniza las tarjetas principales, la presentación del resultado y las posiciones, sin cambiar cálculos ni registros. La versión 0.9.4 refina la cabecera, mantiene el correo dentro de la cuenta y añade distintivos locales sin recursos externos. La versión 0.9.3 añade navegación animada, superficies con efecto cristal y transiciones breves compatibles con movimiento reducido. La versión 0.9.2 consolida las entregas incrementales anteriores y simplifica las vistas de cartera y dividendos. Consultar la validación y el commit de cada entrega; la publicación de etiquetas requiere acceso compatible.
 
@@ -63,7 +63,7 @@ No se fijan fechas de publicación sin validación ni capacidad confirmada. La v
 
 ### R09 — Pasar CSP de observación a bloqueo
 
-Estado: política de mínimo privilegio preparada en Report-Only. No activar bloqueo automáticamente por fecha ni por CI verde.
+Estado: política de mínimo privilegio integrada en Report-Only. No activar bloqueo automáticamente por fecha ni por CI verde.
 
 #### Seguimiento P1.5
 
@@ -73,16 +73,21 @@ Estado: política de mínimo privilegio preparada en Report-Only. No activar blo
 - [x] Eliminar la dependencia del iframe PDF.
 - [x] Verificar infracción sintética en Report-Only.
 - [x] Verificar bloqueo sintético en Chromium aislado.
-- [x] Validación automatizada de la política Report-Only completada en el proyecto de origen.
+- [x] Validación inicial de Report-Only superada.
 - [x] Aprobar el mecanismo de consulta del PDF (enlaces abrir/descargar aprobados).
-- [x] Integrar política de mínimo privilegio en el código.
+- [x] Integrar política de mínimo privilegio.
+- [x] Retirar estilos propios estáticos y dinámicos serializados como HTML; mantener CSSOM individual para valores visuales.
+- [x] Confirmar CI estricta (`style-src 'self'`): sondas, gráficas, SVG, PDF, OCR y offline/PWA; validación histórica sin infracciones legítimas ni pasos omitidos.
+- [x] Preparar y aprobar la retirada de `unsafe-inline` de Report-Only (`style-src 'self'`) en 0.10.3; `wasm-unsafe-eval` sigue siendo la única excepción adicional en `script-src` para OCR.
+- [x] Integrar la política Report-Only 0.10.3. Validación técnica de producción pendiente; R09 en pausa.
+- [ ] Completar evidencias técnicas del despliegue 1 antes de desplegar una nueva versión. 0.10.4 (accesibilidad y usabilidad) podrá servir como segundo punto independiente solo después de completar la técnica del primero y repetir la matriz completa; no activar bloqueo.
 - [ ] Validar producción en Chromium y Android.
 - [ ] Completar dos despliegues consecutivos sin infracciones legítimas sin resolver.
 - [ ] Justificar las excepciones CSP restantes.
 - [ ] Aprobar PR independiente para activar bloqueo.
 - [ ] Ejecutar smoke test y verificar reversión.
 
-Condición de salida: verificar el encabezado de producción en HTML principal y offline, y ejecutar en un perfil limpio de Chromium y Android el arranque en frío, navegación, gráficas, importación CSV/PDF y OCR de imagen sintética, adjuntos, descarga/restauración cifrada y reapertura offline. Registrar las infracciones de la consola sin datos personales. Repetir la matriz en dos despliegues consecutivos sin infracciones legítimas sin resolver; justificar cada excepción restante, en particular estilos inline, blob y WebAssembly. Probar también en CI que una infracción sintética se bloquea con la política candidata en un entorno de prueba, sin cambiar producción. Solo entonces aprobar un PR independiente para sustituir Report-Only por bloqueo, repetir el smoke test y disponer de reversión al encabezado anterior.
+Condición de salida: verificar el encabezado de producción en HTML principal y offline, y ejecutar en un perfil limpio de Chromium y Android el arranque en frío, navegación, gráficas, importación CSV/PDF y OCR de imagen sintética, adjuntos, descarga/restauración cifrada y reapertura offline. Registrar las infracciones de la consola sin datos personales. Repetir la matriz en dos despliegues consecutivos sin infracciones legítimas sin resolver; justificar cada excepción restante, en particular `data:` y `blob:` de imágenes y `wasm-unsafe-eval` de WebAssembly; `unsafe-inline` ya no forma parte de la política 0.10.3. Probar también en CI que una infracción sintética se bloquea con la política candidata en un entorno de prueba, sin cambiar producción. Solo entonces aprobar un PR independiente para sustituir Report-Only por bloqueo, repetir el smoke test y disponer de reversión al encabezado anterior.
 
 ### R10 — Control de magnitud de cotizaciones
 
@@ -91,7 +96,7 @@ Condición de salida: verificar el encabezado de producción en HTML principal y
 - [x] Persistencia de cuarentena y exclusión de valoración automática y gráficos.
 - [x] Confirmación local explícita de evento corporativo por ISIN, sin ajuste automático de cartera.
 - [x] Pruebas sintéticas de límites y regresión; documentación de falsos positivos y reescalado completo.
-- [x] Validación automatizada del control de magnitud y limpieza de CI completadas en el proyecto de origen.
+- [x] Validación y limpieza de CI completadas.
 - [ ] Verificación real posterior al despliegue (incluida reapertura offline en Android y contraste con el bróker).
 
 ## Puertas de calidad

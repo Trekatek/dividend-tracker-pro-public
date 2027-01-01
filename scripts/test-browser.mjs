@@ -19,6 +19,19 @@ const server=createServer(async(req,res)=>{
   }catch{res.statusCode=404;res.end()}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
+// The isolated enforcement candidate now uses the exact Report-Only policy.
+const strictCsp=csp;
+assert.match(strictCsp,/(?:^|;\s*)style-src 'self'(?:;|$)/);assert.ok(!strictCsp.includes("'unsafe-inline'"));
+const strictServer=createServer(async(req,res)=>{
+ try{
+  const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
+  if(pathname.startsWith('/api/')){res.statusCode=401;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({error:'Unauthorized'}));return}
+  const path=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
+  if(!path.startsWith(root+sep)){res.statusCode=403;res.end();return}
+  const file=await readFile(path);res.setHeader('Content-Type',mime[extname(path)]||'application/octet-stream');res.setHeader('Content-Security-Policy',strictCsp);res.end(file);
+ }catch{res.statusCode=404;res.end()}
+});
+await new Promise(r=>strictServer.listen(0,'127.0.0.1',r));
 let browser;
 try{
  browser=await chromium.launch({headless:true});
@@ -297,6 +310,8 @@ try{
   assert.deepEqual(saved.payload.suspect[sanityId].candidatePoints,rescaledPoints);
   assert.match(await sp.locator('#overview .home-value .big').innerText(),/22,00/);
   assert.ok(await sp.locator('#overview [data-market-warning]').isVisible());
+  assert.match(await sp.locator('#marketAnnouncement[role=status]').textContent(),/Cotizaciones sospechosas/);
+  assert.equal(await sp.locator('#marketAnnouncement').getAttribute('aria-atomic'),'true');
   await sp.locator('nav [data-tab="positions"]').click();
   assert.ok(await sp.locator('#positionCards [data-market-suspect]').isVisible());
   await sp.locator('#portfolioAnalysis > summary').click();
@@ -318,6 +333,7 @@ try{
   sp.once('dialog',d=>d.accept());await confirmButton.click();
   await sp.waitForFunction(async id=>{const {marketPayload}=await import('/js/market.js');return !!marketPayload?.approvals?.[id]&&!marketPayload.suspect[id]},sanityId);
   assert.equal(sf.calls,beforeConfirm,'Confirmation must remain local');
+  assert.match(await sp.locator('#marketAnnouncement').textContent(),/resuelto/);
   saved=await storedMarket(sp);
   assert.deepEqual(saved.payload.series[sanityId].points,eventPoints.slice(2));
   assert.equal(saved.payload.suspect[sanityId],undefined);
@@ -568,6 +584,117 @@ try{
  assert.equal(writes,2);
  await cloudPage.close();
 
+
+ // R09: actual strict policy on a separate origin, including worker responses.
+ const strict=await browser.newPage({viewport:{width:393,height:852},reducedMotion:'reduce'});
+ try{
+  const strictOrigin='http://127.0.0.1:'+strictServer.address().port;
+  const workerRequests=[],workerErrors=[],strictErrors=[],externalRequests=[];
+  strict.on('pageerror',e=>strictErrors.push(e.message));
+  strict.on('console',m=>{if(m.type()==='error'&&/Content Security Policy|violates.*directive|Refused to apply inline style|Refused to execute/i.test(m.text()))workerErrors.push(m.text())});
+  strict.on('request',r=>{if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==strictOrigin)externalRequests.push(r.url())});
+  strict.on('response',r=>{if(/\/vendor\/(?:pdf\.worker\.mjs|worker\.min\.js|core\/.*(?:\.wasm|\.js)|lang\/.*\.gz)(?:\?|$)/.test(r.url()))workerRequests.push({path:new URL(r.url()).pathname,status:r.status(),csp:r.headers()['content-security-policy']})});
+  await strict.addInitScript(()=>{window.__strictViolations=[];document.addEventListener('securitypolicyviolation',e=>window.__strictViolations.push({directive:e.effectiveDirective,disposition:e.disposition,blocked:e.blockedURI,source:e.sourceFile,line:e.lineNumber}));});
+  await strict.addInitScript(()=>{if(!localStorage.getItem('dividend-pro'))localStorage.setItem('dividend-pro',JSON.stringify({p:[{ticker:'TEST',qty:2,cost:20,price:12,div:1,tax:19,target:60,months:'1,7'},{ticker:'OTHER',qty:1,cost:10,price:16,div:0,tax:19,target:40,months:''}],t:[{ticker:'TEST',date:'2026-12-17',side:'buy',qty:2,price:10,fee:0},{ticker:'OTHER',date:'2026-12-17',side:'buy',qty:1,price:10,fee:0}],d:[{ticker:'TEST',date:'2026-12-29',amount:.75},{ticker:'OTHER',date:'2026-11-29',amount:.25}],h:[]}))});
+  await strict.clock.setFixedTime(new Date('2026-12-31T12:00:00Z'));
+  const response=await strict.goto(strictOrigin+'/');assert.equal(response.headers()['content-security-policy'],strictCsp);
+  await strict.locator('#overview .dividend-home').waitFor();
+  const violations=()=>strict.evaluate(()=>window.__strictViolations);
+  async function checkClean(component){
+   // Deliver queued securitypolicyviolation events before evaluating the stage.
+   await strict.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   const events=await violations();console.log('Strict CSP '+component+': '+events.length+' document violations; '+workerErrors.length+' CSP console errors');
+   assert.deepEqual(events,[],component+' legitimate CSP violations');
+   assert.deepEqual(workerErrors,[],component+' CSP console errors');
+  }
+  await checkClean('initial render');
+  // Negative and positive probes use separate elements; compare computed values, not attribute text.
+  const probe=await strict.evaluate(()=>{
+   const results={};
+   const host=document.createElement('div');host.id='strict-probe';document.body.append(host);
+   const child=()=>{const el=document.createElement('div');host.append(el);return el};
+   const style=document.createElement('style');style.textContent='#strict-probe .csp-sheet-probe {height:91px}';document.head.append(style);
+   const sheet=child();sheet.className='csp-sheet-probe';results.sheet=getComputedStyle(sheet).height;
+   const html=child();html.innerHTML='<div style="height:92px"></div>';results.html=getComputedStyle(html.firstElementChild).height;
+   const attr=child();attr.setAttribute('style','height:93px');results.attr=getComputedStyle(attr).height;
+   const text=child();text.style.cssText='height:94px';results.cssText=getComputedStyle(text).height;
+   const prop=child();prop.style.height='95px';results.prop=getComputedStyle(prop).height;
+   const custom=child();custom.style.setProperty('--probe-height','96px');custom.style.height='var(--probe-height)';results.custom=getComputedStyle(custom).height;
+   style.remove();host.remove();return results;
+  });
+  assert.notEqual(probe.sheet,'91px');assert.notEqual(probe.html,'92px');assert.notEqual(probe.attr,'93px');
+  // cssText behavior is measured rather than assumed; production does not use it.
+  assert.equal(probe.prop,'95px');assert.equal(probe.custom,'96px');
+  await strict.waitForFunction(()=>window.__strictViolations.filter(v=>v.disposition==='enforce'&&v.directive.startsWith('style-src')).length>=3);
+  const negative=await violations();
+  assert.ok(negative.every(v=>v.disposition==='enforce'&&v.directive.startsWith('style-src')));
+  console.log('Strict CSP probes: '+JSON.stringify(probe)+'; deliberate violations='+negative.length);
+  // New document and listeners isolate deliberate violations from actual application operations.
+  await strict.reload();await strict.locator('#overview .dividend-home').waitFor();workerErrors.length=0;
+  await checkClean('post-probe reload');
+  const tabStrict=async id=>{await strict.evaluate(async id=>{const {tab}=await import('/js/app.js');tab(id)},id)};
+  const computed=async(selector,property)=>strict.locator(selector).evaluate((el,p)=>getComputedStyle(el).getPropertyValue(p),property);
+  const closeTo=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1,'Expected '+expected+' got '+actual);
+  await strict.locator('#overview [data-overview-detail="income"]').evaluate(el=>el.open=true);
+  const received=strict.locator('.received-track>span');
+  assert.equal(await received.count(),12);
+  closeTo(await received.nth(11).evaluate(e=>e.getBoundingClientRect().height),await received.nth(11).evaluate(e=>e.parentElement.clientHeight));
+  closeTo(await received.nth(10).evaluate(e=>e.getBoundingClientRect().height),await received.nth(10).evaluate(e=>e.parentElement.clientHeight/3));
+  const income=strict.locator('#overview .income-asset .track>div');
+  assert.equal(await income.count(),2);
+  const shares=await income.evaluateAll(es=>es.map(e=>e.getBoundingClientRect().width/e.parentElement.clientWidth).sort((a,b)=>a-b));
+  closeTo(shares[0]*100,25);closeTo(shares[1]*100,75);
+  for(const [id,index] of [['overview',0],['positions',1],['upcoming',2],['more',3]]){
+   await tabStrict(id);
+   assert.equal(await strict.locator('#nav').evaluate(e=>getComputedStyle(e).getPropertyValue('--nav-index').trim()),String(index));
+   assert.equal(await strict.locator('#nav [aria-current="page"]').getAttribute('data-tab'),id);
+  }
+  await tabStrict('positions');await strict.locator('#portfolioAnalysis').evaluate(el=>el.open=true);await strict.locator('[data-overview-detail="allocation"]').evaluate(el=>el.open=true);
+  const gradient=await computed('.allocation .donut','background-image');assert.match(gradient,/conic-gradient/);assert.match(gradient,/60%/);
+  assert.equal(await computed('.allocation .dot.allocation-color-0','background-color'),'rgb(85, 242, 189)');
+  assert.equal(await computed('.allocation .dot.allocation-color-1','background-color'),'rgb(145, 188, 255)');
+  await strict.locator('[data-overview-detail="capital"]').evaluate(el=>el.open=true);
+  await strict.locator('#positions .interactive-chart').press('Home');assert.equal(await strict.locator('#positions .interactive-chart').getAttribute('aria-valuenow'),'0');
+  await tabStrict('calendar');await strict.locator('#year').fill('2026');
+  const bars=strict.locator('#cal .bar');assert.equal(await bars.count(),24);
+  assert.ok(await bars.nth(0).evaluate(e=>e.getBoundingClientRect().height)>0);
+  assert.ok(await bars.nth(23).evaluate(e=>e.getBoundingClientRect().height)>0);
+  await tabStrict('reports');await strict.locator('#reportYear').fill('2026');await strict.locator('#reportYear').dispatchEvent('change');
+  assert.equal(await strict.locator('#incomeHeatmap .heatmap>div').count(),12);
+  const heat=strict.locator('#incomeHeatmap .heatmap>div');
+  assert.equal(await heat.nth(11).evaluate(e=>Number(getComputedStyle(e).getPropertyValue('--heat'))),1);
+  assert.equal(await heat.nth(0).evaluate(e=>Number(getComputedStyle(e).getPropertyValue('--heat'))),0);
+  assert.notEqual(await heat.nth(0).evaluate(e=>getComputedStyle(e).backgroundColor),await heat.nth(11).evaluate(e=>getComputedStyle(e).backgroundColor));
+  assert.equal(await strict.locator('svg[style], svg [style]').count(),0);
+  await checkClean('charts, navigation, SVG');
+  await tabStrict('importops');await strict.locator('#photoTools').evaluate(el=>el.open=true);
+  // Minimal valid text PDF with byte offsets and a standard font, no fixtures on disk.
+  function syntheticPdf(){
+   const stream='BT /F1 20 Tf 40 720 Td (SYNTHETIC PDF CHECK) Tj ET\n';
+   const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+Buffer.byteLength(stream)+' >>\nstream\n'+stream+'endstream'];
+   let pdf='%PDF-1.4\n',offsets=[0];for(let i=0;i<objects.length;i++){offsets.push(Buffer.byteLength(pdf));pdf+=(i+1)+' 0 obj\n'+objects[i]+'\nendobj\n'}
+   const xref=Buffer.byteLength(pdf);pdf+='xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';return Buffer.from(pdf);
+  }
+  await strict.locator('#opFile').setInputFiles({name:'synthetic.pdf',mimeType:'application/pdf',buffer:syntheticPdf()});
+  await strict.waitForFunction(()=>!document.querySelector('#opFile').disabled&&document.querySelector('#docText').value.trim().length>0,undefined,{timeout:60000});
+  assert.match(await strict.locator('#docText').inputValue(),/SYNTHETIC PDF CHECK/);
+  assert.equal(await strict.locator('#opDocument iframe').count(),0);
+  const download= strict.waitForEvent('download');await strict.locator('#opDocument a[download]').click();assert.equal((await download).suggestedFilename(),'synthetic.pdf');
+  await checkClean('PDF.js real text extraction');
+  const png=await strict.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=1100;canvas.height=420;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1100,420);ctx.fillStyle='#000';ctx.font='bold 56px Arial';ctx.fillText('SYNTHETIC OCR CHECK',35,85);ctx.font='44px Arial';ctx.fillText('Compra',35,170);ctx.fillText('Cantidad: 2',35,250);ctx.fillText('Precio: 10 EUR',35,330);return canvas.toDataURL('image/png').split(',')[1]});
+  await strict.locator('#autoPhotoImport').uncheck();
+  await strict.locator('#opFile').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await strict.waitForFunction(()=>!document.querySelector('#opFile').disabled&&document.querySelector('#docText').value.trim().length>0,undefined,{timeout:120000});
+  assert.match(await strict.locator('#docText').inputValue(),/SYNTHETIC\s+OCR\s+CHECK/i);
+  await checkClean('Tesseract real image OCR');
+  assert.ok(workerRequests.some(r=>r.path.endsWith('/pdf.worker.mjs')&&r.status===200&&r.csp===strictCsp),'PDF worker not loaded under strict CSP');
+  assert.ok(workerRequests.some(r=>r.path.endsWith('/worker.min.js')&&r.status===200&&r.csp===strictCsp),'OCR worker not loaded under strict CSP');
+  assert.ok(workerRequests.some(r=>r.path.includes('/core/')&&r.status===200),'OCR core not loaded');
+  console.log('Strict CSP local worker resources: '+workerRequests.map(r=>r.path).join(', '));
+  assert.deepEqual(externalRequests,[]);assert.deepEqual(strictErrors,[]);
+  console.log('Strict CSP: chart geometry, navigation, SVG, PDF and OCR passed');
+ }finally{await strict.close()}
+
  // Liquid Glass visual regression. Existing functional/security assertions above remain unchanged.
  const design=await browser.newPage({viewport:{width:393,height:852},reducedMotion:'reduce'});
  design.on('pageerror',e=>errors.push(e.message));
@@ -575,6 +702,8 @@ try{
  const origin='http://127.0.0.1:'+server.address().port;
  design.on('request',r=>{if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==origin)external.push(r.url())});
  await design.addInitScript(()=>localStorage.setItem('dividend-pro',JSON.stringify({p:[{ticker:'TEST',qty:2,cost:20,price:12,div:1,tax:19,target:100,months:'1,7'}],t:[{ticker:'TEST',date:'2026-12-17',side:'buy',qty:2,price:10,fee:0}],d:[{ticker:'TEST',date:'2026-12-29',amount:.25}],h:[]})));
+ await design.addInitScript(()=>{window.__designCsp=[];document.addEventListener('securitypolicyviolation',e=>window.__designCsp.push({directive:e.effectiveDirective,disposition:e.disposition,blocked:e.blockedURI}));});
+ const designCspClean=async()=>{await design.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));assert.deepEqual(await design.evaluate(()=>window.__designCsp),[],'Unexpected Liquid Glass CSP violations')};
  await design.goto(origin);await design.locator('#overview .modern-valuation').waitFor();
  const blurInfo=()=>design.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length).map(e=>({id:e.id||e.className,filter:getComputedStyle(e).backdropFilter})).filter(e=>e.filter&&e.filter!=='none'));
  function luminance(rgb){const c=rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return c[0]*.2126+c[1]*.7152+c[2]*.0722}
@@ -592,10 +721,10 @@ try{
    return {color,rects:rects.map(r=>({x:r.x,y:r.y,w:r.width,h:r.height}))};
   });
   assert.ok(probe.rects.length,selector+' has no rendered text');
-  const previous=await target.evaluate(el=>{const old=el.getAttribute('style');el.style.setProperty('-webkit-text-fill-color','transparent','important');el.style.setProperty('text-shadow','none','important');return old});
+  const previous=await target.evaluate(el=>{const old=['-webkit-text-fill-color','text-shadow'].map(p=>[p,el.style.getPropertyValue(p),el.style.getPropertyPriority(p)]);el.style.setProperty('-webkit-text-fill-color','transparent','important');el.style.setProperty('text-shadow','none','important');return old});
   let png;
   try{png=(await design.screenshot({scale:'css',animations:'disabled'})).toString('base64')}
-  finally{await target.evaluate((el,old)=>old===null?el.removeAttribute('style'):el.setAttribute('style',old),previous)}
+  finally{await target.evaluate((el,old)=>{for(const [p,v,priority] of old){if(v)el.style.setProperty(p,v,priority);else el.style.removeProperty(p)}if(!el.style.length)el.removeAttribute('style')},previous)}
   const samples=await design.evaluate(async({png,rects})=>{
    const bytes=Uint8Array.from(atob(png),c=>c.charCodeAt(0));
    const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
@@ -639,12 +768,12 @@ try{
    }
    // Render the peak of the primary orb across each text run, not merely the nominal tint.
    // A broad plateau at the actual 30% peak is a conservative test of blur over the brightest zone.
-   const peak=await design.addStyleTag({content:'body::before{background:radial-gradient(ellipse at center,var(--orb-primary) 0%,var(--orb-primary) 100%) !important}'});
+   const peak=await design.evaluate(()=>{const sheet=[...document.styleSheets].find(s=>s.href&&new URL(s.href).pathname==='/styles.css');if(!sheet)throw Error('Missing external stylesheet');return sheet.insertRule('body::before{background:radial-gradient(ellipse at center,var(--orb-primary) 0%,var(--orb-primary) 100%) !important}',sheet.cssRules.length)});
    try{
     const peakRatio=[];
     for(const selector of ['header h1','header h1 small','#overview .modern-valuation .big','#overview .modern-valuation .div-home-head small','#nav button.active span','#nav button:not(.active) span'])peakRatio.push(await renderedContrast(selector,theme+' primary peak'));
     measured.push(...peakRatio);console.log('Liquid Glass primary orb peak '+theme+': min '+Math.min(...peakRatio).toFixed(2)+':1');
-   }finally{await peak.evaluate(e=>e.remove())}
+   }finally{await design.evaluate(index=>{const sheet=[...document.styleSheets].find(s=>s.href&&new URL(s.href).pathname==='/styles.css');sheet.deleteRule(index)},peak)}
    await design.locator('#accountButton').click();await design.locator('#accountDialog[open]').waitFor();
    assert.ok((await blurInfo()).length<=1,'Modal must replace the background blur');
    if(supported)assert.match(await design.locator('#accountDialog').evaluate(e=>getComputedStyle(e).backdropFilter),/blur\(18px\)/);
@@ -661,7 +790,7 @@ try{
    console.log('Liquid Glass rendered contrast '+theme+': min '+Math.min(...measured).toFixed(2)+':1');
   }
   await selectAppearance('emerald','off');
-  await design.reload();await design.locator('#overview .modern-valuation').waitFor();
+  await designCspClean();await design.reload();await design.locator('#overview .modern-valuation').waitFor();
   assert.equal(await design.locator('html').getAttribute('data-glass'),'off');assert.equal((await blurInfo()).length,0);
   for(const width of [320,360,393,768,1280]){
    await design.setViewportSize({width,height:852});
@@ -687,9 +816,84 @@ try{
   await design.evaluate(()=>{for(const sheet of document.styleSheets){for(let i=sheet.cssRules.length-1;i>=0;i--){const rule=sheet.cssRules[i];if(rule instanceof CSSSupportsRule&&rule.conditionText.includes('backdrop-filter')&&!rule.conditionText.startsWith('not'))sheet.deleteRule(i)}}});
   assert.equal((await blurInfo()).length,0);
   assert.ok(await design.locator('#portfolioValuation .modern-valuation').isVisible());
-  assert.deepEqual(external,[]);
+  assert.deepEqual(external,[]);await designCspClean();console.log('Liquid Glass Report-Only: zero document violations');
   console.log('Liquid Glass: theme, blur budget, opaque fallback, responsive layout and reduced motion passed');
  }finally{await design.close();}
+
+ // 0.10.4 Accessibility: exercise keyboard behavior on the isolated strict CSP origin.
+ const access=await browser.newPage({viewport:{width:393,height:852},reducedMotion:'reduce'});
+ try{
+  const aOrigin='http://127.0.0.1:'+strictServer.address().port;
+  const aErrors=[];access.on('pageerror',e=>aErrors.push(e.message));
+  await access.addInitScript(()=>{window.__a11yCsp=[];document.addEventListener('securitypolicyviolation',e=>window.__a11yCsp.push(e.effectiveDirective));localStorage.setItem('dividend-pro',JSON.stringify({p:[{ticker:'TEST',qty:2,cost:20,price:12,div:1,tax:19,target:100,months:'1,7'}],t:[{ticker:'TEST',date:'2026-12-17',side:'buy',qty:2,price:10,fee:0}],d:[{ticker:'TEST',date:'2026-12-29',amount:.25}],h:[]}))});
+  await access.clock.setFixedTime(new Date('2026-12-31T12:00:00Z'));
+  const ar=await access.goto(aOrigin);assert.equal(ar.headers()['content-security-policy'],strictCsp);
+  await access.locator('#overview .dividend-home').waitFor();
+  const focused=selector=>access.locator(selector).evaluate(el=>el===document.activeElement);
+  const press=async(selector,key)=>{await access.locator(selector).focus();await access.keyboard.press(key)};
+  assert.equal(await access.getByRole('navigation',{name:'Navegación principal'}).count(),1);
+  await press('#nav [data-tab="positions"]','Enter');
+  assert.equal(await focused('#nav [data-tab="positions"]'),true);
+  assert.equal(await access.locator('#nav [aria-current=page]').getAttribute('data-tab'),'positions');
+  assert.equal(await access.locator('#positions').isVisible(),true);assert.equal(await access.locator('#overview').isVisible(),false);
+  await access.keyboard.press('Tab');
+  assert.notEqual(await access.evaluate(()=>document.activeElement.tagName),'BODY');
+  await press('#addPosition','Enter');assert.equal(await focused('#pf [name=ticker]'),true);
+  await press('#cancel','Enter');assert.equal(await focused('#addPosition'),true);
+  await press('#nav [data-tab="upcoming"]','Enter');
+  await press('[data-dividend-day="2026-12-29"]','Enter');
+  assert.equal(await focused('[data-dividend-day="2026-12-29"]'),true);
+  assert.equal(await access.getByRole('button',{name:'2026-12-29 · Cobrado'}).getAttribute('aria-pressed'),'true');
+  assert.match(await access.getByRole('region',{name:'Detalle del día'}).innerText(),/0,25/);
+  await press('#closeDayDetails','Enter');assert.equal(await focused('[data-dividend-day="2026-12-29"]'),true);
+  await press('#nav [data-tab="overview"]','Enter');
+  await press('[data-income-month="11"]','Enter');assert.equal(await focused('[data-income-month="11"]'),true);
+  await access.locator('.monthly-accessible-list summary').click();assert.match(await access.locator('.monthly-accessible-list li').last().innerText(),/0,25/);
+  await press('#accountButton','Enter');
+  await access.getByRole('dialog',{name:'Mi cuenta'}).waitFor();
+  assert.equal(await focused('#accountClose'),true);
+  await access.keyboard.press('Shift+Tab');assert.ok(await access.evaluate(()=>document.querySelector('#accountDialog').contains(document.activeElement)));
+  await access.keyboard.press('Tab');assert.equal(await focused('#accountClose'),true);
+  const desc=await access.locator('#portablePassword').evaluate(el=>el.getAttribute('aria-describedby').split(/\s+/).map(id=>document.getElementById(id)?.textContent).join(' '));
+  assert.match(desc,/sin ella no podrás recuperar/);
+  await access.keyboard.press('Escape');await access.locator('#accountDialog').waitFor({state:'hidden'});await access.waitForFunction(()=>document.activeElement.id==='accountButton');
+  await press('#nav [data-tab="more"]','Enter');await press('#more [data-tab="trades"]','Enter');
+  assert.equal(await focused('#tradesTitle'),true);
+  await press('#tradeCards [data-receipt]','Enter');
+  await access.getByRole('dialog',{name:/TEST.*2026-12-17/}).waitFor();assert.equal(await focused('#closeReceipt'),true);
+  await access.keyboard.press('Tab');assert.ok(await access.evaluate(()=>document.querySelector('#receiptDialog').contains(document.activeElement)));
+  await access.keyboard.press('Escape');await access.locator('#receiptDialog').waitFor({state:'hidden'});await access.waitForFunction(()=>document.activeElement.matches('#tradeCards [data-receipt]'));
+  await press('#nav [data-tab="more"]','Enter');await press('#more [data-tab="importops"]','Enter');
+  assert.equal(await access.locator('#importops').isVisible(),true);
+  assert.equal(await access.locator('#csvQuickFile').evaluate(el=>el.labels.length>0),true);
+  assert.match(await access.locator('#csvQuickFile').evaluate(el=>el.getAttribute('aria-describedby').split(/\s+/).map(id=>document.getElementById(id)?.textContent).join(' ')),/revisa las filas/);
+  await access.locator('#photoTools').evaluate(el=>el.open=true);
+  assert.equal(await access.locator('#batchProgress').getAttribute('aria-label'),'Progreso de importación de fotos');
+  const unlabelled=await access.evaluate(()=>[...document.querySelectorAll('input:not([type=hidden]),select,textarea')].filter(el=>el.getClientRects().length&&!el.closest('[hidden]')&&!el.labels?.length&&!el.getAttribute('aria-label')&&!el.getAttribute('aria-labelledby')).map(el=>el.id||el.name));assert.deepEqual(unlabelled,[]);
+  await press('#nav [data-tab="more"]','Enter');await access.locator('#more details').first().evaluate(el=>el.open=true);
+  await access.locator('#uiLang').selectOption('en');assert.equal(await access.getByRole('navigation',{name:'Main navigation'}).count(),1);
+  await press('#more [data-tab="importops"]','Enter');assert.match(await access.locator('#csvSteps').innerText(),/review the rows/);
+  await press('#nav [data-tab="more"]','Enter');await access.locator('#uiLang').selectOption('es');assert.equal(await access.getByRole('navigation',{name:'Navegación principal'}).count(),1);
+  for(const width of [320,393,768]){
+   await access.setViewportSize({width,height:852});
+   await press('#nav [data-tab="upcoming"]','Enter');
+   for(const selector of ['#prevMonth','#nextMonth','#nav [data-tab="overview"]']){const rect=await access.locator(selector).boundingBox();assert.ok(rect.width>=44&&rect.height>=44,selector+' target below 44px')}
+   const cells=await access.locator('.daycell').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
+   assert.ok(cells.every(r=>r.w>=24&&r.h>=44),'Calendar target below documented exception');
+   assert.ok(cells.slice(1).every((r,i)=>r.y!==cells[i].y||r.x>=cells[i].x+cells[i].w+1),'Overlapping calendar targets');
+   await press('#nav [data-tab="overview"]','Enter');
+   const months=await access.locator('.received-bars button').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,w:r.width,h:r.height}}));
+   assert.ok(months.every(r=>r.h>=44));assert.ok(months.slice(1).every((r,i)=>r.x>=months[i].x+months[i].w+1));
+   assert.ok(await access.locator('.monthly-accessible-list summary').isVisible());assert.ok(await access.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }
+  await access.setViewportSize({width:393,height:852});await press('#nav [data-tab="overview"]','Enter');await access.keyboard.press('Tab');
+  const outline=await access.evaluate(()=>{const s=getComputedStyle(document.activeElement);return {width:parseFloat(s.outlineWidth),style:s.outlineStyle}});assert.ok(outline.width>=2&&outline.style!=='none','Keyboard focus indicator missing');
+  assert.equal(await access.locator('svg[style], svg [style]').count(),0);
+  await access.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  assert.deepEqual(await access.evaluate(()=>window.__a11yCsp),[]);assert.deepEqual(aErrors,[]);
+  console.log('Accessibility Chromium: keyboard focus, native modal trap and Escape, accessible names/descriptions, ES/EN, compact target spacing and CSP passed');
+ }finally{await access.close();}
+
  assert.deepEqual(errors,[]);
  console.log('Mobile Chromium smoke tests passed');
-}finally{await browser?.close();await new Promise(r=>server.close(r))}
+}finally{await browser?.close();await new Promise(r=>server.close(r));await new Promise(r=>strictServer.close(r))}

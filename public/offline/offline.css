@@ -16,3 +16,11 @@ button{background:var(--primary);color:#071B19;min-height:44px;border-radius:12p
 .metrics strong{font-variant-numeric:tabular-nums}.error{color:#FF9BAE}
 @media(max-width:360px){main{padding:12px}section{padding:12px}.metrics article{padding:7px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Offline uses the same keyboard and contrast conventions, without glass. */
+:where(button,input,select,textarea,summary,a[href],[tabindex]):focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+button:not(.day){min-width:44px}
+.day-grid .day{min-width:0}
+.day i{width:auto;height:auto;background:none!important;border-radius:0;font-style:normal;font-size:10px;color:var(--text)}
+@media(prefers-contrast:more){header,section,article{background:var(--surface);border-color:var(--text)}body{background:var(--canvas)}:where(button,input,select,a[href]):focus-visible{outline:3px solid var(--text)}}
+@media(forced-colors:active){:where(button,input,select,a[href]):focus-visible{outline:3px solid Highlight}.day[aria-pressed=true]{border:2px solid Highlight}}

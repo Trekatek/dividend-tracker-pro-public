@@ -1,3 +1,4 @@
+html{background:#080f19;color:#e8edf7;color-scheme:dark}body{margin:0}
 
 *{box-sizing:border-box}body{margin:0;background:#0b101b;color:#e8edf7;font:15px system-ui}main{max-width:1100px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{font-size:26px}small,.muted{color:#a3a7b1}button,input,select{font:inherit;color:inherit;background:#182335;border:1px solid #30333a;border-radius:9px;padding:10px}button{cursor:pointer}button.primary{background:#b9f66d;color:#06251c;font-weight:700}nav{display:flex;gap:8px;overflow:auto;margin:20px 0}nav button{white-space:nowrap}nav .active{color:#b9f66d;border-color:#b9f66d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.card{background:#121c2c;border:1px solid #29374b;border-radius:16px;padding:16px;margin-bottom:12px}.big{font-size:26px;color:#b9f66d;font-weight:700;margin:8px 0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:10px;text-align:left;border-bottom:1px solid #29374b}th{color:#a3a7b1;font-size:12px}form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:grid;gap:5px;flex:1;min-width:135px}input,select{width:100%;min-width:0}.bars{display:flex;align-items:end;height:180px;gap:5px}.month{flex:1;text-align:center;min-width:0;font-size:10px}.pair{display:flex;align-items:end;justify-content:center;gap:2px}.bar{width:40%;border-radius:3px 3px 0 0;background:#b9f66d}.actual{background:#8da7ff}.track{background:#29374b;height:9px;border-radius:8px;overflow:hidden}.track div{background:#b9f66d;height:100%}.hidden{display:none}.error{color:#ffb1a9}@media(max-width:600px){main{padding:12px}.big{font-size:22px}}
 
@@ -442,3 +443,42 @@ dialog::backdrop{background:#050a14d9;backdrop-filter:none;-webkit-backdrop-filt
 
 :root[data-glass="off"] #overview .dividend-home{background:var(--surface)}
 @media(prefers-contrast:more),(forced-colors:active),(prefers-reduced-transparency:reduce){:root #overview .dividend-home{background:var(--surface);border-color:var(--muted)}}
+
+/* Static control widths formerly set in the HTML. */
+:is(#autoPhotoImport,#attachImage,#opConfirm,#icsEstimated,#icsExDates,#icsReminder){width:auto}
+#batchProgress{width:100%}
+
+/* Dynamic chart values are assigned as individual CSSOM properties. */
+.allocation .donut{background:var(--allocation-gradient)}
+.allocation .dot.allocation-color-0{background:#55F2BD}
+.allocation .dot.allocation-color-1{background:#91BCFF}
+.allocation .dot.allocation-color-2{background:#CCA9FF}
+.allocation .dot.allocation-color-3{background:#FFD080}
+.allocation .dot.allocation-color-4{background:#FF9BAE}
+.allocation .dot.allocation-color-5{background:#64E4F2}
+.allocation .dot.allocation-color-6{background:#C5E887}
+.income-asset .track>div{width:var(--income-width,0%)}
+.received-track>span{height:var(--received-height,0%)}
+
+/* Accessibility: preserve the existing palette and glass surface budget. */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.sr-only:focus{position:relative!important;width:auto;height:auto;margin:0 0 8px;clip-path:none;white-space:normal}
+html{scroll-padding-top:12px;scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+:where(button,input,select,textarea,summary,a[href],[tabindex]):focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+#nav button:focus-visible{outline-offset:0}
+:where(button,input,select,textarea,summary,a[href],[tabindex]){scroll-margin-block:8px}
+button:not(:disabled),summary{min-height:44px}
+button:not(:disabled):not(.daycell):not(.received-bars button){min-width:44px}
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select{min-height:44px}
+label:has(input[type=checkbox]){min-height:44px}
+#accountClose,#closeDayDetails,#prevMonth,#nextMonth,.modern-valuation .div-home-head button{min-height:44px;min-width:44px}
+.received-bars button{min-height:44px;min-width:0}
+.monthgrid button.daycell{min-height:49px;min-width:0}
+.day-state-key{display:block;font-size:10px;font-weight:650;line-height:1.15;overflow-wrap:anywhere}
+@media (prefers-contrast:more){:where(button,input,select,textarea,summary,a[href],[tabindex]):focus-visible{outline-width:3px;outline-color:var(--text)}}
+@media (forced-colors:active){:where(button,input,select,textarea,summary,a[href],[tabindex]):focus-visible{outline:3px solid Highlight}button[aria-pressed=true],#nav button[aria-current=page]{border:2px solid Highlight}}
+
+button.daycell:focus-visible,button.daycell.today:focus-visible,button.daycell.day-selected:focus-visible{outline:2px solid var(--primary);outline-offset:3px;box-shadow:0 0 0 1px var(--canvas)}
+@media(forced-colors:active){button.daycell:focus-visible{outline-color:Highlight}}
+.monthly-accessible-list summary{min-height:44px}
+.monthly-accessible-list ul{padding-inline-start:20px}

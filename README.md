@@ -9,15 +9,15 @@
 Aplicación personal de seguimiento de cartera · PWA · España / EUR
 
 [![Validación](https://github.com/Trekatek/dividend-tracker-pro-public/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Trekatek/dividend-tracker-pro-public/actions/workflows/validate.yml)
-![Versión declarada](https://img.shields.io/badge/versi%C3%B3n-0.10.1-42bfa0)
+![Versión declarada](https://img.shields.io/badge/versi%C3%B3n-0.10.4-42bfa0)
 ![PWA](https://img.shields.io/badge/PWA-offline-729bff)
 ![Privacidad](https://img.shields.io/badge/datos-locales-334155)
 
-Instancia del autor privada (Cloudflare Access) · [Hoja de ruta](ROADMAP.md) · [Pruebas](#pruebas) · [Operación y seguridad](#operación-y-seguridad) · [Privacidad](#privacidad-y-recuperación)
+[Hoja de ruta](ROADMAP.md) · [Pruebas](#pruebas) · [Operación y seguridad](#operación-y-seguridad) · [Privacidad](#privacidad-y-recuperación)
 
 </div>
 
-> Edición Liquid Glass Polish · **0.10.1**. Aplicación personal centrada en dividendos. Consulta la [hoja de ruta](ROADMAP.md) y el historial de cambios. El despliegue efectivo se verifica en Cloudflare.
+> Edición Accesibilidad y usabilidad · **0.10.4**. Aplicación personal centrada en dividendos. Consulta la [hoja de ruta](ROADMAP.md) y el historial de cambios. El despliegue efectivo se verifica en Cloudflare.
 
 ## Uso y despliegue
 
@@ -32,11 +32,10 @@ Cloudflare: rama `main`, directorio raíz `/`, compilación `npm run build` y de
 
 - Código activo: `public/index.html`, `public/styles.css` y módulos ES nativos de `public/js/`, sin bundler ni framework.
 - Backend: `src/runtime-worker.mjs`, Cloudflare Workers, con recursos estáticos de `public/`.
-- Rama de producción: `main`; workers.dev habilitado y previews deshabilitadas.
-- El código activo se encuentra en `public/`; el prototipo histórico no se distribuye.
+- Rama de producción: `main`; endpoint de Workers habilitado y previews deshabilitadas.
 - Vista local: `python -m http.server 8000 --directory public`. Las funciones de backend no están disponibles en ese servidor estático.
 
-Mantener Cloudflare Access para todo el tráfico. El endpoint de mercado también verifica el JWT de Access. Configurar `ACCESS_ISSUER`, `ACCESS_AUD` y `SPARCERO_API_KEY` en los secretos de producción del Worker, nunca en el repositorio. La instancia de producción del autor permanece privada. Despliega tu propia instancia para utilizar la aplicación; no se proporciona acceso al entorno de producción del autor.
+Mantener Cloudflare Access para todo el tráfico. El endpoint de mercado también verifica el JWT de Access. Configurar `ACCESS_ISSUER`, `ACCESS_AUD` y `SPARCERO_API_KEY` en los secretos de producción del Worker, nunca en el repositorio. El repositorio permanece privado.
 
 ## Funciones actuales
 
@@ -135,10 +134,10 @@ La CI comprueba una fixture sintética con el formato 0.9.1, migración de snaps
 
 La validación de GitHub Actions ejecuta auditoría de dependencias, `npm test` (incluida la prueba de huella de caché), pruebas de Workers, sincronización y diversificación, `npm run build`, simulación de despliegue Wrangler y pruebas Chromium de navegador y offline. Se comprueban importación, contabilidad, navegación móvil, valoración automática simulada, respaldos, migraciones y persistencia.
 
-
-
-
-
+- Validación de main #178 — caché determinista, devoluciones y PWA.
+- Validación funcional de 0.8.4 (#100).
+- Validación funcional de 0.8.3 (#88).
+- Validación funcional de 0.8.2 (#82).
 
 Las pruebas utilizan datos sintéticos, no credenciales ni carteras personales. Después de cada despliegue, comprobar manualmente Cloudflare Access en incógnito, versión visible, carga de cartera y cotizaciones. Las pruebas automatizadas no sustituyen esa comprobación en producción.
 
@@ -147,9 +146,8 @@ Las pruebas utilizan datos sintéticos, no credenciales ni carteras personales. 
 Desde un terminal de confianza con Node.js 22, ejecutar después de que Cloudflare indique que el despliegue terminó. Usar un JWT de Access de corta duración de una sesión autorizada (cookie `CF_Authorization`), no la clave de Sparcero. No pegarlo en el repositorio, argumentos de comandos, chats ni registros. Ejemplo Bash:
 
 ```bash
-# Sustituye el ejemplo por el origen HTTPS de tu propio Worker.
 export SMOKE_BASE_URL='https://your-worker.example.com'
-export SMOKE_EXPECTED_VERSION='0.10.1'
+export SMOKE_EXPECTED_VERSION='0.10.4'
 read -rs -p 'JWT de Access: ' SMOKE_ACCESS_JWT; echo
 export SMOKE_ACCESS_JWT
 npm run smoke
@@ -170,6 +168,9 @@ La prueba consume una petición autenticada de mercado; puede recibir cierres de
 
 | Versión | Cambios principales |
 | --- | --- |
+| 0.10.4 | Accesibilidad y usabilidad: foco y teclado, diálogos nativos, avisos persistentes, etiquetas, ayudas ES/EN, calendario con señales no cromáticas, controles táctiles y alternativa mensual en lista. Conserva Liquid Glass y CSP Report-Only; sin cambios de lógica financiera. |
+| 0.10.3 | Retirada de `unsafe-inline` de `style-src` en Report-Only; pruebas de bloqueo aisladas con la misma política exacta. Sin activar bloqueo en producción. R09 pendiente de validación real en Chromium/Android y dos despliegues consecutivos. |
+| 0.10.2 | Reducción de estilos inline: CSS estático externo, valores visuales dinámicos validados mediante CSSOM y clases, pruebas de CSP estricta aislada en Chromium, PDF/OCR y offline/PWA. Cabecera Report-Only de producción sin cambios; retirada de `unsafe-inline` y bloqueo sujetos a validación posterior. |
 | 0.10.1 | Liquid Glass Polish: iluminación ambiental estática en una capa fija, tintes más translúcidos y reflejos especulares, blur de 12–18 px limitado a tres superficies (nav y modal 18 px, valoración 16 px, cabecera 12 px), tarjeta de dividendos con cristal simulado, alternativa opaca y soporte de transparencia reducida cuando esté disponible. Pruebas de contraste compuesto al pico del orbe y de estructura visual. Sin cambios de lógica o seguridad. |
 | 0.10.0 | Rediseño visual Liquid Glass: tokens y tres temas renovados, superficies de cristal con desenfoque limitado y opción local para desactivarlo, animaciones breves, gráficas refinadas y pruebas de contraste, accesibilidad y PWA offline. Sin cambios en cálculos financieros ni seguridad. |
 | 0.9.6 | Modelo de amenaza y límites; agilidad criptográfica y compatibilidad de copias; compatibilidad de perfiles 0.9.1→0.9.2; smoke test post-despliegue; CSP Report-Only de mínimo privilegio (`frame-src 'none'`, `worker-src 'self'`) y PDF sin iframe; registro externo de namespaces, MARKET_LIMITER 1001 a 10/min y SYNC_LIMITER 1002 a 5/min; validación del contrato EOD de Sparcero y control de magnitud con cuarentena y confirmación local de eventos corporativos; consolidación de documentación operativa y pruebas de regresión. |
@@ -189,7 +190,6 @@ La prueba consume una petición autenticada de mercado; puede recibir cierres de
 
 Consulta el [plan de producto actualizado](ROADMAP.md) para ver hitos entregados, prioridades P0–P3, criterios de aceptación y limitaciones. El foco inmediato es verificar producción y recuperación en dispositivos; la versión 1.0 es un objetivo, no una publicación confirmada.
 
-El prototipo histórico no forma parte de esta edición.
 
 ## Operación y seguridad
 
@@ -217,17 +217,24 @@ El prototipo histórico no forma parte de esta edición.
   - `frame-src 'none'`.
   - `object-src 'none'`.
   - `script-src 'self' 'wasm-unsafe-eval'`.
-  - Sin `unsafe-eval` general.
+  - `wasm-unsafe-eval` es la única excepción adicional a `'self'` en `script-src`, necesaria para el núcleo WebAssembly de OCR. Sin `unsafe-eval` general ni `unsafe-inline`.
   - Origen propio para conexiones y fuentes.
   - Imágenes `data:` y `blob:` para justificantes.
-  - Estilos inline para gráficos y arranque.
+  - `style-src 'self'` en Report-Only: se retira `unsafe-inline`. Los estilos propios estáticos y los atributos de estilo generados como HTML se han retirado; las gráficas y el indicador utilizan propiedades CSSOM individuales. Estas pueden serializarse como atributos `style` en el DOM, sin equivaler a insertar texto CSS inline mediante HTML.
 - PDF.js y OCR utilizan workers locales. Al seleccionar un PDF se ofrecen enlaces para abrirlo en pestaña nueva o descargarlo; no se incrusta en iframe.
 - CI verifica la política exacta y ejecuta Chromium para comprobar que una infracción sintética:
   1. Se registra sin bloquear en Report-Only.
   2. Se bloquea con la política candidata en un entorno aislado de pruebas.
 - No se presupone que los encabezados estáticos se apliquen a respuestas generadas por el Worker.
-- La recepción efectiva del encabezado en Cloudflare y la compatibilidad completa con PDF/OCR y offline se verifican en producción.
+- CI incluye una política aislada en bloqueo con `style-src 'self'` y el resto de directivas intactas: comprueba estilos computados, sondas negativas de HTML/`setAttribute`/`style`, CSSOM, gráficas, SVG, extracción real de PDF sintético, OCR sintético mediante Tesseract y reapertura offline. La excepción `wasm-unsafe-eval` se conserva para el núcleo WebAssembly de OCR; no se añade ninguna excepción. Los resultados efectivos se consultan en CI. Las pruebas de la versión 0.10.2 confirmaron cero infracciones legítimas en los recorridos estrictos de PDF/OCR, gráficas y offline/PWA. En 0.10.3 el entorno aislado usa exactamente la política Report-Only como política de bloqueo de prueba. Tras integrar y desplegar 0.10.3, comprobar el encabezado real y los recorridos en Chromium/Android durante dos despliegues consecutivos; el bloqueo de producción sigue pendiente de aprobación. No confundir la prueba aislada con la política de producción.
 - No activar CSP en bloqueo hasta cumplir todos los criterios del hito R09 de ROADMAP.md y obtener aprobación expresa.
+
+### Accesibilidad y usabilidad
+
+- Navegación nativa, foco visible, teclado y restauración del foco; diálogos con cierre Escape y retorno al control de origen. Estados importantes anunciados mediante regiones persistentes, sin modificar la cuarentena R10.
+- Objetivo táctil 44 × 44 píxeles CSS para acciones normales. Excepciones de ancho: calendario de siete columnas (mínimo 24 px y separación), gráfica mensual de doce barras (separación y alternativa en lista con los mismos importes) y controles compactos de tablas (encabezados semánticos, etiqueta y desplazamiento horizontal). No se fuerza un ancho que rompa la cuadrícula.
+- Mantener contraste, movimiento reducido, contraste aumentado y presupuesto de blur; CI añade regresiones de teclado y semántica bajo CSP estricta. Las comprobaciones automatizadas no certifican conformidad WCAG completa ni sustituyen TalkBack y lector de pantalla reales.
+- 0.10.4 podrá servir como segundo despliegue independiente de R09 únicamente tras completar las evidencias técnicas del primero (0.10.3); repetir toda la matriz en Android y Chromium reales. No supone aprobar R09 ni activar bloqueo.
 
 ### Contrato del proveedor Sparcero (EOD)
 
@@ -280,7 +287,3 @@ Las copias automáticas locales se ejecutan durante la sesión abierta y conserv
 `public/js/app.js` inicializa la interfaz y registra eventos. `shared.js`, `localization.js`, `assets.js` y `ui-helpers.js` contienen utilidades y metadatos; `schema.js` conserva validación y migraciones; `state.js` gestiona persistencia y ajustes; `finance.js`, `calendar.js` y `projection.js` conservan cálculos y calendario; `imports.js` e `import-ui.js` separan el procesamiento de documentos/CSV de su interfaz; `market.js` gestiona cotizaciones; `backup.js` y `vault.js` gestionan copias y almacenamiento cifrado. `public/vendor/ocr.mjs` sigue siendo el lector OCR local. Los identificadores de almacenamiento y el esquema JSON no cambian. Ejecutar mediante servidor HTTP, no abriendo el HTML como archivo local; los módulos requieren HTTP y tipos MIME correctos.
 
 Las pruebas de importación consumen los módulos directamente y Chromium sirve el árbol `public/` completo. No se exponen variables globales de pruebas en producción.
-
-## Licencia
-
-Código distribuido bajo la [licencia MIT](LICENSE). Las dependencias y los recursos de terceros conservan sus respectivas licencias. No se incluyen credenciales, carteras personales ni acceso al entorno de producción del autor.

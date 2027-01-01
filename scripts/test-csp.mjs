@@ -12,5 +12,5 @@ test('CSP is report-only and retains existing static protections',()=>{
   assert.match(headers,/Referrer-Policy: no-referrer/);
   assert.match(headers,/\/sw\.js\s+Cache-Control: no-cache/);
   const directives=Object.fromEntries(csp[0].split(':').slice(1).join(':').split(';').map(d=>d.trim().split(/\s+/)).map(([key,...values])=>[key,values]));
-  assert.deepEqual(directives,{'default-src':["'none'"],'script-src':["'self'","'wasm-unsafe-eval'"],'style-src':["'self'","'unsafe-inline'"],'img-src':["'self'",'data:','blob:'],'font-src':["'self'"],'connect-src':["'self'"],'worker-src':["'self'"],'frame-src':["'none'"],'manifest-src':["'self'"],'object-src':["'none'"],'base-uri':["'none'"],'form-action':["'self'"],'frame-ancestors':["'none'"]});
+  assert.deepEqual(directives,{'default-src':["'none'"],'script-src':["'self'","'wasm-unsafe-eval'"],'style-src':["'self'"],'img-src':["'self'",'data:','blob:'],'font-src':["'self'"],'connect-src':["'self'"],'worker-src':["'self'"],'frame-src':["'none'"],'manifest-src':["'self'"],'object-src':["'none'"],'base-uri':["'none'"],'form-action':["'self'"],'frame-ancestors':["'none'"]});
 });
