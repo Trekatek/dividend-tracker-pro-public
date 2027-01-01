@@ -9,7 +9,7 @@
 Aplicación personal de seguimiento de cartera · PWA · España / EUR
 
 [![Validación](https://github.com/Trekatek/dividend-tracker-pro-public/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Trekatek/dividend-tracker-pro-public/actions/workflows/validate.yml)
-![Versión declarada](https://img.shields.io/badge/versi%C3%B3n-0.10.4-42bfa0)
+![Versión declarada](https://img.shields.io/badge/versi%C3%B3n-0.10.5-42bfa0)
 ![PWA](https://img.shields.io/badge/PWA-offline-729bff)
 ![Privacidad](https://img.shields.io/badge/datos-locales-334155)
 
@@ -17,7 +17,7 @@ Aplicación personal de seguimiento de cartera · PWA · España / EUR
 
 </div>
 
-> Edición Accesibilidad y usabilidad · **0.10.4**. Aplicación personal centrada en dividendos. Consulta la [hoja de ruta](ROADMAP.md) y el historial de cambios. El despliegue efectivo se verifica en Cloudflare.
+> Edición Dividend Insights & Calendar · **0.10.5**. Aplicación personal centrada en dividendos. Consulta la [hoja de ruta](ROADMAP.md) y el historial de cambios. El despliegue efectivo se verifica en Cloudflare.
 
 ## Uso y despliegue
 
@@ -35,7 +35,7 @@ Cloudflare: rama `main`, directorio raíz `/`, compilación `npm run build` y de
 - Rama de producción: `main`; endpoint de Workers habilitado y previews deshabilitadas.
 - Vista local: `python -m http.server 8000 --directory public`. Las funciones de backend no están disponibles en ese servidor estático.
 
-Mantener Cloudflare Access para todo el tráfico. El endpoint de mercado también verifica el JWT de Access. Configurar `ACCESS_ISSUER`, `ACCESS_AUD` y `SPARCERO_API_KEY` en los secretos de producción del Worker, nunca en el repositorio. El repositorio permanece privado.
+Mantener Cloudflare Access para todo el tráfico. El endpoint de mercado también verifica el JWT de Access. Configurar `ACCESS_ISSUER`, `ACCESS_AUD` y `SPARCERO_API_KEY` en los secretos de producción del Worker, nunca en el repositorio. La instancia de producción del autor permanece privada. Despliega tu propia instancia.
 
 ## Funciones actuales
 
@@ -65,6 +65,16 @@ Mantener Cloudflare Access para todo el tráfico. El endpoint de mercado tambié
 - Modelo de operaciones preparado para metadatos de divisa y gastos, y cobros con desglose de retenciones cuando se dispone de los datos.
 
 El coste medio es contable, no FIFO fiscal. El resultado sobre compras acumuladas no es una rentabilidad anualizada ni ponderada por tiempo. Las fechas orientativas de dividendos no equivalen a anuncios confirmados.
+
+### Dividend Insights & Calendar (0.10.5)
+
+- **TTM neto:** suma de importes reales registrados en `d` con fecha posterior al aniversario de hace 12 meses y menor o igual a hoy (el 29 de febrero se ajusta al último día del mes de destino). Incluye posiciones vendidas y excluye fechas futuras, previsiones y marcas manuales.
+- **Forward bruto anual:** participaciones abiertas × `div`, que representa el dividendo anual bruto unitario configurado en EUR, no el último pago. Requiere dividendo positivo y meses de pago configurados. **Forward neto anual:** bruto × (1 − `tax` / 100), únicamente cuando existe una retención estimada válida por activo; sin ella, no disponible. Cero explícito es válido; no se presume una retención.
+- **Cobertura:** activos abiertos con todos los datos necesarios / activos abiertos; equivalencias de ticker e ISIN se agrupan en la aplicación principal. Los importes de cartera son sumas de valores calculables y pueden ser parciales; si ninguno es calculable, se muestra no disponible.
+- **Yield on cost:** forward bruto o neto dividido por el coste contable de la posición abierta × 100. Equivale al dividendo unitario anual dividido por el coste medio unitario × 100. Para cartera se usan las sumas correspondientes, únicamente con cobertura completa y coste positivo conocido en todas las posiciones abiertas. Coste cero o ausente: no disponible. No es rentabilidad sobre precio de mercado ni un cálculo fiscal.
+- **Previsiones:** se reparte el importe anual configurado entre los meses distintos de cobro. Se infiere la periodicidad por la separación circular de dichos meses; patrones no uniformes se indican como irregulares. No se inventa una fecha concreta ni se extrapola una fecha histórica como confirmada. Una fecha oficial conocida prevalece sobre la ventana configurada correspondiente; la referencia es local y no se actualiza automáticamente. Las previsiones pueden diferir de los pagos reales.
+- **Estados:** vencido significa fecha pasada sin cobro real coincidente por activo y día ni marca manual. Marcar cobrado no genera un ingreso real. Los filtros afectan a los totales y registros visibles; los eventos sin fecha exacta no se exportan como eventos ICS.
+- La PWA principal utiliza los cálculos y calendario locales, incluso sin conexión. La edición offline independiente conserva sus propios registros y ofrece indicadores locales sin cambiar su cifrado.
 
 ## Privacidad y recuperación
 
@@ -134,10 +144,6 @@ La CI comprueba una fixture sintética con el formato 0.9.1, migración de snaps
 
 La validación de GitHub Actions ejecuta auditoría de dependencias, `npm test` (incluida la prueba de huella de caché), pruebas de Workers, sincronización y diversificación, `npm run build`, simulación de despliegue Wrangler y pruebas Chromium de navegador y offline. Se comprueban importación, contabilidad, navegación móvil, valoración automática simulada, respaldos, migraciones y persistencia.
 
-- Validación de main #178 — caché determinista, devoluciones y PWA.
-- Validación funcional de 0.8.4 (#100).
-- Validación funcional de 0.8.3 (#88).
-- Validación funcional de 0.8.2 (#82).
 
 Las pruebas utilizan datos sintéticos, no credenciales ni carteras personales. Después de cada despliegue, comprobar manualmente Cloudflare Access en incógnito, versión visible, carga de cartera y cotizaciones. Las pruebas automatizadas no sustituyen esa comprobación en producción.
 
@@ -146,8 +152,9 @@ Las pruebas utilizan datos sintéticos, no credenciales ni carteras personales. 
 Desde un terminal de confianza con Node.js 22, ejecutar después de que Cloudflare indique que el despliegue terminó. Usar un JWT de Access de corta duración de una sesión autorizada (cookie `CF_Authorization`), no la clave de Sparcero. No pegarlo en el repositorio, argumentos de comandos, chats ni registros. Ejemplo Bash:
 
 ```bash
+# Sustituye el ejemplo por el origen HTTPS de tu propio Worker.
 export SMOKE_BASE_URL='https://your-worker.example.com'
-export SMOKE_EXPECTED_VERSION='0.10.4'
+export SMOKE_EXPECTED_VERSION='0.10.5'
 read -rs -p 'JWT de Access: ' SMOKE_ACCESS_JWT; echo
 export SMOKE_ACCESS_JWT
 npm run smoke
@@ -168,6 +175,7 @@ La prueba consume una petición autenticada de mercado; puede recibir cierres de
 
 | Versión | Cambios principales |
 | --- | --- |
+| 0.10.5 | Dividend Insights & Calendar: TTM, forward bruto/neto, cobertura y yield on cost, frecuencia inferida, ventanas mensuales, referencias publicadas, vencimientos y filtros coherentes con los totales. |
 | 0.10.4 | Accesibilidad y usabilidad: foco y teclado, diálogos nativos, avisos persistentes, etiquetas, ayudas ES/EN, calendario con señales no cromáticas, controles táctiles y alternativa mensual en lista. Conserva Liquid Glass y CSP Report-Only; sin cambios de lógica financiera. |
 | 0.10.3 | Retirada de `unsafe-inline` de `style-src` en Report-Only; pruebas de bloqueo aisladas con la misma política exacta. Sin activar bloqueo en producción. R09 pendiente de validación real en Chromium/Android y dos despliegues consecutivos. |
 | 0.10.2 | Reducción de estilos inline: CSS estático externo, valores visuales dinámicos validados mediante CSSOM y clases, pruebas de CSP estricta aislada en Chromium, PDF/OCR y offline/PWA. Cabecera Report-Only de producción sin cambios; retirada de `unsafe-inline` y bloqueo sujetos a validación posterior. |
@@ -226,7 +234,7 @@ Consulta el [plan de producto actualizado](ROADMAP.md) para ver hitos entregados
   1. Se registra sin bloquear en Report-Only.
   2. Se bloquea con la política candidata en un entorno aislado de pruebas.
 - No se presupone que los encabezados estáticos se apliquen a respuestas generadas por el Worker.
-- CI incluye una política aislada en bloqueo con `style-src 'self'` y el resto de directivas intactas: comprueba estilos computados, sondas negativas de HTML/`setAttribute`/`style`, CSSOM, gráficas, SVG, extracción real de PDF sintético, OCR sintético mediante Tesseract y reapertura offline. La excepción `wasm-unsafe-eval` se conserva para el núcleo WebAssembly de OCR; no se añade ninguna excepción. Los resultados efectivos se consultan en CI. Las pruebas de la versión 0.10.2 confirmaron cero infracciones legítimas en los recorridos estrictos de PDF/OCR, gráficas y offline/PWA. En 0.10.3 el entorno aislado usa exactamente la política Report-Only como política de bloqueo de prueba. Tras integrar y desplegar 0.10.3, comprobar el encabezado real y los recorridos en Chromium/Android durante dos despliegues consecutivos; el bloqueo de producción sigue pendiente de aprobación. No confundir la prueba aislada con la política de producción.
+- CI incluye una política aislada en bloqueo con `style-src 'self'` y el resto de directivas intactas: comprueba estilos computados, sondas negativas de HTML/`setAttribute`/`style`, CSSOM, gráficas, SVG, extracción real de PDF sintético, OCR sintético mediante Tesseract y reapertura offline. La excepción `wasm-unsafe-eval` se conserva para el núcleo WebAssembly de OCR; no se añade ninguna excepción. Los resultados efectivos se consultan en CI. Las pruebas históricas de CI (0.10.2) confirmaron cero infracciones legítimas en los recorridos estrictos de PDF/OCR, gráficas y offline/PWA. En 0.10.3 el entorno aislado usa exactamente la política Report-Only como política de bloqueo de prueba. Tras integrar y desplegar 0.10.3, comprobar el encabezado real y los recorridos en Chromium/Android durante dos despliegues consecutivos; el bloqueo de producción sigue pendiente de aprobación. No confundir la prueba aislada con la política de producción.
 - No activar CSP en bloqueo hasta cumplir todos los criterios del hito R09 de ROADMAP.md y obtener aprobación expresa.
 
 ### Accesibilidad y usabilidad
@@ -287,3 +295,7 @@ Las copias automáticas locales se ejecutan durante la sesión abierta y conserv
 `public/js/app.js` inicializa la interfaz y registra eventos. `shared.js`, `localization.js`, `assets.js` y `ui-helpers.js` contienen utilidades y metadatos; `schema.js` conserva validación y migraciones; `state.js` gestiona persistencia y ajustes; `finance.js`, `calendar.js` y `projection.js` conservan cálculos y calendario; `imports.js` e `import-ui.js` separan el procesamiento de documentos/CSV de su interfaz; `market.js` gestiona cotizaciones; `backup.js` y `vault.js` gestionan copias y almacenamiento cifrado. `public/vendor/ocr.mjs` sigue siendo el lector OCR local. Los identificadores de almacenamiento y el esquema JSON no cambian. Ejecutar mediante servidor HTTP, no abriendo el HTML como archivo local; los módulos requieren HTTP y tipos MIME correctos.
 
 Las pruebas de importación consumen los módulos directamente y Chromium sirve el árbol `public/` completo. No se exponen variables globales de pruebas en producción.
+
+## Licencia
+
+Código distribuido bajo la [licencia MIT](LICENSE). Las dependencias y los recursos de terceros conservan sus respectivas licencias. No se incluyen credenciales, carteras personales ni acceso al entorno de producción del autor.

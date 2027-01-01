@@ -1,11 +1,11 @@
 {
   "name": "dividend-tracker-pro",
-  "version": "0.10.4",
+  "version": "0.10.5",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "npm run check:rate-limits && node scripts/vendor.mjs",
-    "test": "node scripts/test-import.mjs && node --test scripts/test-stamp-sw.mjs scripts/test-rate-limit-config.mjs scripts/test-sparcero-contract.mjs scripts/test-smoke.mjs scripts/test-csp.mjs scripts/test-crypto-compat.mjs scripts/test-legacy-profiles.mjs",
+    "test": "node scripts/test-import.mjs && node --test scripts/test-stamp-sw.mjs scripts/test-rate-limit-config.mjs scripts/test-sparcero-contract.mjs scripts/test-smoke.mjs scripts/test-csp.mjs scripts/test-crypto-compat.mjs scripts/test-legacy-profiles.mjs scripts/test-dividends.mjs",
     "deploy": "npm run build && wrangler deploy",
     "configure:rate-limits": "node scripts/rate-limit-config.mjs --write",
     "check:rate-limits": "node scripts/rate-limit-config.mjs",

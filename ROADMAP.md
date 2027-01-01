@@ -3,7 +3,7 @@
 > **Visión:** una aplicación personal de cartera de dividendos privada, instalable y fiable, con control del usuario sobre sus datos y cálculos financieros transparentes.
 
 **Última revisión:** 1 de enero de 2027  
-**Versión declarada:** 0.10.4 · Accesibilidad y usabilidad  
+**Versión declarada:** 0.10.5 · Dividend Insights & Calendar  
 **Validación:** consultar las ejecuciones de CI de este repositorio.
 
 [Volver al README](README.md) · [Historial de cambios](#hitos-entregados) · [Próximas prioridades](#próximas-prioridades)
@@ -120,3 +120,7 @@ Condición de salida: verificar el encabezado de producción en HTML principal y
 ## Mantenimiento
 
 Actualizar esta hoja de ruta cuando se cierre un hito, cambie una limitación o se confirme una prueba de producción. Vincular PR y ejecución de CI; mantener las tareas futuras como pendientes hasta disponer de evidencia.
+
+**0.10.5 — Dividend Insights & Calendar:** TTM, forward bruto/neto, cobertura, yield on cost, frecuencia inferida, ventanas mensuales, referencias publicadas, vencimientos y filtros del calendario.
+
+Para versiones posteriores: simulación de reinversión de dividendos (DRIP), CAGR y racha de crecimiento de dividendos, y editor fiscal. No forman parte de 0.10.5.

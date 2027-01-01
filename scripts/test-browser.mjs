@@ -766,6 +766,8 @@ try{
    for(const selector of ['header h1','header h1 small','#overview .modern-valuation .big','#overview .modern-valuation .div-home-head small','#overview .gain-pill','#nav button.active span','#nav button:not(.active) span']){
     measured.push(await renderedContrast(selector,theme));
    }
+   measured.push(await renderedContrast('#overview .dividend-insights .big',theme));
+   assert.equal(await design.locator('#overview .dividend-insights').evaluate(e=>getComputedStyle(e).backdropFilter),'none');
    // Render the peak of the primary orb across each text run, not merely the nominal tint.
    // A broad plateau at the actual 30% peak is a conservative test of blur over the brightest zone.
    const peak=await design.evaluate(()=>{const sheet=[...document.styleSheets].find(s=>s.href&&new URL(s.href).pathname==='/styles.css');if(!sheet)throw Error('Missing external stylesheet');return sheet.insertRule('body::before{background:radial-gradient(ellipse at center,var(--orb-primary) 0%,var(--orb-primary) 100%) !important}',sheet.cssRules.length)});
@@ -886,6 +888,15 @@ try{
    assert.ok(months.every(r=>r.h>=44));assert.ok(months.slice(1).every((r,i)=>r.x>=months[i].x+months[i].w+1));
    assert.ok(await access.locator('.monthly-accessible-list summary').isVisible());assert.ok(await access.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
+  await access.evaluate(async()=>{const {data}=await import('/js/state.js');const {render}=await import('/js/app.js');data.p.push({ticker:'UNKNOWN',qty:1,cost:10,price:12,div:2,months:'12'});data.e=[{ticker:'TEST',date:'2026-12-20',ex:'',state:'confirmed',amount:3,source:''}];render()});
+  await press('#nav [data-tab="overview"]','Enter');assert.match(await access.locator('.dividend-insights').innerText(),/No disponible/);
+  await press('#nav [data-tab="upcoming"]','Enter');await access.locator('#dividendFilterStatus').selectOption('overdue');
+  assert.match(await access.locator('#monthEvents').innerText(),/Vencido/);assert.doesNotMatch(await access.locator('#monthEvents').innerText(),/Estimado según configuración/);
+  await access.locator('#dividendFilterStatus').focus();assert.equal(await access.locator('#dividendFilterStatus').evaluate(el=>el===document.activeElement),true);
+  assert.ok((await access.locator('#dividendFilterStatus').boundingBox()).height>=44);
+  await access.locator('#dividendFilterStatus').selectOption('all');
+  await press('#nav [data-tab="more"]','Enter');await access.locator('#uiLang').selectOption('en');await press('#nav [data-tab="upcoming"]','Enter');assert.match(await access.locator('#monthEvents').innerText(),/Estimated from configuration/);assert.match(await access.locator('#monthEvents').innerText(),/Overdue/);
+  await press('#nav [data-tab="more"]','Enter');await access.locator('#uiLang').selectOption('es');
   await access.setViewportSize({width:393,height:852});await press('#nav [data-tab="overview"]','Enter');await access.keyboard.press('Tab');
   const outline=await access.evaluate(()=>{const s=getComputedStyle(document.activeElement);return {width:parseFloat(s.outlineWidth),style:s.outlineStyle}});assert.ok(outline.width>=2&&outline.style!=='none','Keyboard focus indicator missing');
   assert.equal(await access.locator('svg[style], svg [style]').count(),0);

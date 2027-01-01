@@ -26,7 +26,7 @@ try{
  await page.locator('#password').fill('incorrect-password');await page.locator('#unlockForm button').click();await page.locator('#status').filter({hasText:'Contraseña incorrecta'}).waitFor();
  await page.locator('#password').fill(password);await page.locator('#unlockForm button').click();await page.locator('#workspace').waitFor();
  assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).getPropertyValue('--primary').trim().toLowerCase()),'#55f2bd');
- assert.match(await page.locator('#connection').innerText(),/Sin conexión/);assert.match(await page.locator('#total').innerText(),/0,25/);
+ assert.match(await page.locator('#connection').innerText(),/Sin conexión/);assert.match(await page.locator('#total').innerText(),/0,25/);assert.match(await page.locator('#offlineInsights').innerText(),/TTM/);assert.match(await page.locator('#offlineInsights').innerText(),/1,62/);
  await page.locator('#nextMonth').click();await page.getByRole('button',{name:'2027-01-15 · Confirmado'}).click();assert.match(await page.locator('#dayDetail').innerText(),/2027-01-10/);
  assert.equal(await page.getByRole('button',{name:'2027-01-15 · Confirmado'}).evaluate(el=>el===document.activeElement),true);
  assert.equal(await page.locator('#dayDetail').getAttribute('aria-live'),'polite');
