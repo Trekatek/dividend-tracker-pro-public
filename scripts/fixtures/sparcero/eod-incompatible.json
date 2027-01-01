@@ -1,0 +1,72 @@
+[
+  {
+    "label": "renamed currency container",
+    "payload": {
+      "prices": {
+        "EUR": {
+          "2026-12-30": {
+            "c": 12
+          }
+        }
+      }
+    }
+  },
+  {
+    "label": "renamed close",
+    "payload": {
+      "EUR": {
+        "2026-12-30": {
+          "close": 12
+        }
+      }
+    }
+  },
+  {
+    "label": "array instead of date map",
+    "payload": {
+      "EUR": [
+        {
+          "date": "2026-12-30",
+          "c": 12
+        }
+      ]
+    }
+  },
+  {
+    "label": "invalid date",
+    "payload": {
+      "EUR": {
+        "2026-02-30": {
+          "c": 12
+        }
+      }
+    }
+  },
+  {
+    "label": "wrong incomplete type",
+    "payload": {
+      "EUR": {
+        "2026-12-30": {
+          "c": 12,
+          "incomplete": "false"
+        }
+      }
+    }
+  },
+  {
+    "label": "mixed valid and invalid rows",
+    "payload": {
+      "EUR": {
+        "2026-12-29": {
+          "c": 12
+        },
+        "2026-12-30": {
+          "c": {
+            "amount": 1234,
+            "unit": "cent"
+          }
+        }
+      }
+    }
+  }
+]

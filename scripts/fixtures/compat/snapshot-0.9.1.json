@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "p": [
+    {
+      "ticker": "VHYL",
+      "qty": 2,
+      "cost": 80,
+      "price": 42,
+      "div": 1.2,
+      "tax": 19,
+      "target": 60,
+      "months": "3,6,9,12"
+    },
+    {
+      "ticker": "TDIV",
+      "qty": 1,
+      "cost": 45,
+      "price": 47,
+      "div": 1.8,
+      "tax": 19,
+      "target": 40,
+      "months": "3,6,9,12"
+    }
+  ],
+  "t": [
+    {
+      "ticker": "VHYL",
+      "date": "2026-10-01",
+      "side": "buy",
+      "qty": 2,
+      "price": 40,
+      "fee": 0
+    },
+    {
+      "ticker": "TDIV",
+      "date": "2026-10-01",
+      "side": "buy",
+      "qty": 1,
+      "price": 45,
+      "fee": 0
+    }
+  ],
+  "d": [
+    {
+      "ticker": "VHYL",
+      "date": "2026-12-15",
+      "amount": 1
+    }
+  ],
+  "h": [
+    {
+      "date": "2026-12-31",
+      "value": 131,
+      "cost": 125
+    }
+  ],
+  "fundProfiles": {
+    "IE00B8GKDB10": {
+      "date": "2026-06-30",
+      "source": "Synthetic historical fixture",
+      "sector": [
+        {
+          "label": "Finanzas",
+          "weight": 30
+        },
+        {
+          "label": "Industria",
+          "weight": 15
+        }
+      ],
+      "country": [
+        {
+          "label": "Estados Unidos",
+          "weight": 40
+        },
+        {
+          "label": "España",
+          "weight": 10
+        }
+      ],
+      "holdings": [
+        {
+          "label": "ES0144580Y14",
+          "weight": 5
+        },
+        {
+          "label": "ES0184262212",
+          "weight": 3
+        }
+      ]
+    },
+    "NL0011683594": {
+      "date": "2026-06-30",
+      "source": "Synthetic historical fixture",
+      "sector": [
+        {
+          "label": "Finanzas",
+          "weight": 20
+        }
+      ],
+      "country": [
+        {
+          "label": "España",
+          "weight": 15
+        }
+      ],
+      "holdings": [
+        {
+          "label": "ES0144580Y14",
+          "weight": 4
+        }
+      ]
+    }
+  }
+}

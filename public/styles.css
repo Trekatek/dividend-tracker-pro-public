@@ -1,0 +1,444 @@
+
+*{box-sizing:border-box}body{margin:0;background:#0b101b;color:#e8edf7;font:15px system-ui}main{max-width:1100px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{font-size:26px}small,.muted{color:#a3a7b1}button,input,select{font:inherit;color:inherit;background:#182335;border:1px solid #30333a;border-radius:9px;padding:10px}button{cursor:pointer}button.primary{background:#b9f66d;color:#06251c;font-weight:700}nav{display:flex;gap:8px;overflow:auto;margin:20px 0}nav button{white-space:nowrap}nav .active{color:#b9f66d;border-color:#b9f66d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.card{background:#121c2c;border:1px solid #29374b;border-radius:16px;padding:16px;margin-bottom:12px}.big{font-size:26px;color:#b9f66d;font-weight:700;margin:8px 0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:10px;text-align:left;border-bottom:1px solid #29374b}th{color:#a3a7b1;font-size:12px}form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:grid;gap:5px;flex:1;min-width:135px}input,select{width:100%;min-width:0}.bars{display:flex;align-items:end;height:180px;gap:5px}.month{flex:1;text-align:center;min-width:0;font-size:10px}.pair{display:flex;align-items:end;justify-content:center;gap:2px}.bar{width:40%;border-radius:3px 3px 0 0;background:#b9f66d}.actual{background:#8da7ff}.track{background:#29374b;height:9px;border-radius:8px;overflow:hidden}.track div{background:#b9f66d;height:100%}.hidden{display:none}.error{color:#ffb1a9}@media(max-width:600px){main{padding:12px}.big{font-size:22px}}
+
+[hidden]{display:none!important}body{background:radial-gradient(ellipse at top,#172b3b 0,#0b101b 45%);min-height:100vh}header h1{letter-spacing:-.7px}nav{position:sticky;top:0;z-index:5;background:#0b101bef;padding:10px 0}.card{background:linear-gradient(145deg,#172335,#111a29);box-shadow:0 6px 18px #0002}.card h3{margin-top:0}.hero .big{font-size:clamp(30px,7vw,46px);letter-spacing:-1.6px;color:#e8edf7}.positive{color:#b9f66d}.negative{color:#ff8290}.range{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.range button{font-size:12px;padding:7px 12px}.range .selected{color:#b9f66d;border-color:#b9f66d}.chartline{width:100%;height:auto;display:block;margin:12px 0}.allocation{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.donut{width:145px;height:145px;border-radius:50%;display:grid;place-items:center;flex:none}.donut>div{width:105px;height:105px;border-radius:50%;background:#142032;display:grid;place-content:center;text-align:center}.legend{flex:1;min-width:145px}.legend p{display:flex;align-items:center;gap:8px;margin:9px 0}.dot{width:10px;height:10px;border-radius:50%;flex:none}.legend strong{margin-left:auto}.snapshot{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.snapshot small{flex:1}.empty{padding:18px 0;color:#a3a7b1}button:focus-visible,input:focus-visible{outline:2px solid #b9f66d;outline-offset:2px}@media(max-width:600px){main{padding-bottom:95px}nav{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;padding:10px 8px max(12px,env(safe-area-inset-bottom));border-top:1px solid #30333a;justify-content:space-between}nav button{flex:1;font-size:12px;padding:10px 6px}nav button:not([data-tab="overview"]):not([data-tab="positions"]):not([data-tab="upcoming"]):not([data-tab="more"]){display:none}.allocation{gap:14px}.donut{width:120px;height:120px}.donut>div{width:86px;height:86px}}
+.monthgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.daycell{min-height:54px;padding:5px;border:1px solid #29374b;border-radius:8px;font-size:12px;overflow:hidden}.daycell.today{border-color:#b9f66d}.daycell.event{background:#193a38}.daycell button{display:block;width:100%;padding:3px;margin-top:3px;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.monthhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.eventlist{display:grid;gap:8px}.eventrow{padding:10px 0;border-bottom:1px solid #29374b;display:flex;justify-content:space-between;gap:8px;align-items:center}.eventrow span{display:block}.tag{font-size:11px;color:#a3a7b1}.tag.confirmed{color:#b9f66d}.tag.estimated{color:#e5bd80}.eventrow button{font-size:12px}.weekday{text-align:center;color:#a3a7b1;font-size:11px;padding:4px}.monthgrid .blank{min-height:0} @media(max-width:600px){.daycell{min-height:45px;padding:3px}}
+textarea{font:inherit;color:inherit;background:#182335;border:1px solid #30333a;border-radius:9px;padding:10px;width:100%;resize:vertical}#opDocument img{max-width:100%;max-height:420px;object-fit:contain}#opDocument iframe{width:100%;height:420px;border:0}#opMessage{color:#e5bd80}#opReview input{width:auto}button:disabled{opacity:.5;cursor:not-allowed}/* Motion: short, restrained, respects OS preference. */
+@media(prefers-reduced-motion:no-preference){
+section:not([hidden]){animation:pageIn .22s cubic-bezier(.2,.8,.2,1) both}
+button{transition:background-color .16s,border-color .16s,color .16s,transform .12s,box-shadow .16s}
+button:not(:disabled):active{transform:scale(.97)}
+nav .active{box-shadow:0 0 12px #b9f66d22}
+dialog[open]{animation:dialogIn .2s ease-out both}
+dialog::backdrop{background:#050a14b3}
+.track div{transition:width .35s ease-out}
+@keyframes pageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dialogIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Premium minimal visual system */
+body{background:radial-gradient(ellipse at 85% 0%,#18383e 0,transparent 36rem),#0a111b;color:#eaf2f5;font:15px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:1080px;padding:24px}header{gap:10px;margin-bottom:12px}header h1{font-size:clamp(19px,4vw,27px);line-height:1.15;letter-spacing:-.7px}small,.muted{color:var(--muted)}
+button,input,select,textarea{border-color:var(--line);background:#172633;border-radius:12px}button.primary{background:linear-gradient(120deg,#8be9c2,#5ac9ae);color:#092820;border-color:transparent}
+#accountButton{border-radius:24px;background:linear-gradient(145deg,#224740,#1a303e);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav{background:#0b1520ed;border-radius:16px;gap:6px;padding:7px}nav button{display:flex;gap:7px;align-items:center;justify-content:center;border-color:transparent;background:transparent;color:var(--muted);font-size:13px}nav button svg{width:19px;height:19px;flex:none}nav .active{color:var(--accent);background:#21453c;border-color:transparent;box-shadow:none}
+.card{background:linear-gradient(145deg,#182935,#121e2a 85%);border:1px solid #263846;border-radius:20px;padding:20px;box-shadow:0 6px 24px #00000012;margin-bottom:14px}.card h2,.card h3{letter-spacing:-.35px;font-weight:650}.hero{background:radial-gradient(ellipse at 0% 0%,#28564b,transparent 75%),linear-gradient(135deg,#203b3d,#16283a 80%);border-color:#355a56;padding:24px}.hero .big{font-size:clamp(34px,7vw,52px);font-weight:650;letter-spacing:-1.9px;line-height:1.15}.big{font-weight:650;font-variant-numeric:tabular-nums;color:#eaf2f5;letter-spacing:-.7px}.positive{color:var(--accent)}.negative{color:#ff8290}.hero-cost{display:flex;gap:12px;align-items:baseline;justify-content:space-between;border-top:1px solid #ffffff15;margin-top:15px;padding-top:12px}
+.range{justify-content:space-between;gap:3px}.range button{background:transparent;border-color:transparent;color:var(--muted);flex:1}.range .selected{background:#37625388;color:#c6f5a1;border-color:transparent}.chartline{margin:20px 0 10px}.snapshot{margin-top:12px}.snapshot button{font-size:12px}
+#overview>.grid{gap:10px;margin-bottom:14px}#overview>.grid .card{padding:16px;margin-bottom:0}#overview>.grid .big{font-size:clamp(19px,4vw,26px);overflow-wrap:anywhere}.overview-heading{font-size:22px;font-weight:650;margin:8px 0 14px;letter-spacing:-.6px}
+.detail-card summary{cursor:pointer;list-style:none;font-weight:650;display:flex;justify-content:space-between;gap:12px;align-items:center}.detail-card summary::-webkit-details-marker{display:none}.detail-card summary::after{content:'+';color:var(--accent);font-size:21px;font-weight:400}.detail-card[open] summary::after{content:'−'}.detail-body{padding-top:12px}.track{background:#263a46;height:7px}.track div{background:linear-gradient(90deg,#4e9aa4,#b9f66d)}.daycell{border-color:#2b3c48;background:#14232e}.daycell.event{background:#1b3c36}.daycell.today{border-color:var(--accent)}.bar{background:linear-gradient(0deg,#4c9e8e,#86e4c3)}.bar.actual{background:linear-gradient(0deg,#4c6a9c,#9daff3)}
+@media(min-width:601px){#overview>.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){main{padding:16px 14px 100px}header h1{font-size:19px}#accountButton{max-width:145px}nav{border-radius:18px 18px 0 0;padding:8px 12px max(12px,env(safe-area-inset-bottom));border:1px solid #263746;box-shadow:0 -6px 25px #0004}nav button{flex-direction:column;gap:4px;padding:8px 5px;font-size:11px;min-height:54px}.card{padding:16px;border-radius:18px}.hero{padding:20px}#overview>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.snapshot small{min-width:100%}}
+@media(prefers-reduced-motion:no-preference){.chartline polyline{animation:chartReveal .45s ease-out both}@keyframes chartReveal{from{opacity:.15}to{opacity:1}}}
+/* Compact portfolio cards */
+.portfolio-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.portfolio-toolbar h2{margin:0}.portfolio-toolbar label{flex:0 1 190px;font-size:12px;color:var(--muted)}
+.position-item{border-bottom:1px solid var(--line);padding:14px 0}.position-item:last-child{border-bottom:0}.position-item summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}.position-item summary::-webkit-details-marker{display:none}.asset-mark{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#244940,#1e3644);color:#c6f5a1;font-size:13px;font-weight:700}.asset-label{flex:1;min-width:0;overflow-wrap:anywhere}.asset-label strong,.asset-amount strong{display:block}.asset-amount{text-align:right;font-variant-numeric:tabular-nums}.asset-chevron{color:var(--muted);font-size:20px;transition:transform .18s}.position-item[open] .asset-chevron{transform:rotate(90deg)}.asset-details{padding:16px 0 4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.asset-details small,.asset-details strong{display:block;overflow-wrap:anywhere}.asset-actions{display:flex;gap:8px;grid-column:1/-1}.asset-actions button{flex:1}.asset-actions button:last-child{color:#ff8290}.position-item .track{grid-column:1/-1}.portfolio-toolbar+div{margin-top:8px}@media(prefers-reduced-motion:reduce){.asset-chevron{transition:none!important}}
+.position-search{margin-top:14px;font-size:12px;color:var(--muted)}#positionEditor{scroll-margin-top:85px}.position-search input{font-size:14px}.asset-details strong{font-variant-numeric:tabular-nums}summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+/* Dividend calendar refinements */
+.month-jump{display:flex;justify-content:center;margin:0 0 15px}.month-jump button{font-size:12px;background:transparent;color:var(--accent);border:0}.monthhead h2{text-transform:capitalize;font-size:19px;margin:8px 0}.monthhead button{font-size:21px;padding:4px 14px}.monthgrid{gap:5px}.daycell{border-radius:10px;min-height:58px}.eventrow{border-left:3px solid #415466;padding:12px 0 12px 10px;margin-bottom:8px}.event-confirmed{border-left-color:var(--accent)}.event-estimate{border-left-color:#e4bb83}.event-paid{border-left-color:#829ad5}.tag.paid{color:#a7b9ef}.eventrow>div:last-child{text-align:right}.eventrow button{font-size:11px;padding:6px;margin-top:5px}#monthTotals>.card{padding:12px;margin:0}#monthTotals .big{font-size:clamp(18px,4vw,25px)}#monthTotals{margin-bottom:18px}#eventEditor{scroll-margin-top:85px}@media(max-width:600px){#monthTotals{grid-template-columns:repeat(2,minmax(0,1fr))}.daycell{min-height:48px}.eventrow{gap:7px}.eventrow>div{min-width:0;overflow-wrap:anywhere}}
+/* Compact transaction history */
+.trade-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}.trade-filters label{min-width:0;font-size:12px;color:var(--muted)}#tradeReset{font-size:12px;background:transparent;color:var(--accent);border:0}#tradeSummary{margin:12px 0;gap:8px}#tradeSummary .card{padding:12px;margin:0}#tradeSummary .big{font-size:clamp(17px,3vw,23px)}.trade-item{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:14px 0}.trade-item:last-child{border:0}.trade-mark{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:20px}.trade-buy{background:#23453c;color:var(--accent)}.trade-sell{background:#26384d;color:#abc4f3}.trade-info{flex:1;min-width:0;overflow-wrap:anywhere}.trade-info small{display:block;font-size:11px}.trade-amount{text-align:right;flex:none}.trade-amount strong{display:block;font-variant-numeric:tabular-nums}.trade-amount button{font-size:11px;padding:5px 8px;margin-top:4px}@media(max-width:600px){.trade-filters,#tradeSummary{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-item{gap:7px}.trade-amount strong{font-size:13px}}
+#accountDialog{width:min(92vw,440px);max-height:85dvh;overflow:auto;padding:20px;background:#14212d;color:#eaf2f5;border:1px solid #344750;border-radius:22px;overscroll-behavior:contain}.account-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.account-head h2{margin:0;font-size:21px}.account-head button{font-size:23px;line-height:1;padding:8px 12px}.account-profile{display:flex;gap:12px;align-items:center;padding:15px;background:linear-gradient(135deg,#23463f,#1a2e3b);border-radius:16px}.account-avatar{width:42px;height:42px;display:grid;place-items:center;background:#295148;color:#c6f5a1;border-radius:50%;flex:none}.account-avatar svg{width:24px;height:24px}.account-profile p{margin:3px 0;overflow-wrap:anywhere}.account-profile p:empty{display:none}.account-cloud{margin:18px 0}.account-cloud h3{margin:0;font-size:15px}.account-cloud p{margin:5px 0 10px;font-size:13px}.account-detail{border-top:1px solid #344750;padding:12px 0}.account-detail summary{cursor:pointer;font-weight:600}.account-detail p{font-size:13px;margin:10px 0}.account-actions button,#cloudControls button{width:100%;margin:5px 0}.account-actions label{margin:10px 0}.account-actions .account-detail{margin-top:10px}#accountLogin{font-size:13px;padding:8px 12px}
+#accountStatus,#connectionStatus{display:block}#connectionStatus{margin-top:5px;font-size:12px} .account-profile>div:last-child{min-width:0;flex:1}.account-profile strong{font-size:15px;overflow-wrap:anywhere}.account-detail summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}.account-detail summary::-webkit-details-marker{display:none}.account-detail summary::after{content:'›';font-size:22px;color:var(--muted);line-height:1}.account-detail[open] summary::after{transform:rotate(90deg)}
+.scan-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#scanStatus,#scanReview{color:var(--accent);font-size:13px;overflow-wrap:anywhere}#scanStatus:empty,#scanReview:empty{display:none}
+.batch-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.batch-row>div{min-width:0;overflow-wrap:anywhere}.batch-row small{display:block}.batch-row button{font-size:12px;flex:none}progress{accent-color:var(--accent)}
+.receipt-actions{display:flex;gap:8px;justify-content:space-between;margin-top:12px}.danger{color:#ff8290;border-color:#82434a}#undoTrade{margin-bottom:12px;color:var(--accent)}
+.asset-label strong{font-size:13px;line-height:1.35}.asset-label small{display:block;margin-top:3px;font-size:11px}.asset-amount{flex:none}.asset-mark{font-size:14px}
+.paid-calendar{display:block;color:#a7b9ef;font-size:10px;overflow-wrap:anywhere}#dividendImportReview{margin-top:12px;overflow-x:auto}
+.closed-toggle{display:flex!important;align-items:center;justify-content:flex-start;gap:9px;color:var(--muted);font-size:13px;margin:12px 0}.closed-toggle input[type=checkbox]{width:17px!important;height:17px;flex:0 0 17px;margin:0;padding:0;accent-color:var(--accent)}#accountButton{display:inline-flex;align-items:center;gap:7px}.account-header-icon{width:18px;height:18px;flex:none;color:var(--accent)}
+button.daycell{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-width:0;width:100%;padding:5px;text-align:left;font-size:12px;font-weight:400;gap:3px}button.daycell.day-selected{outline:2px solid var(--accent);outline-offset:1px;background:#24453e}.day-planned{font-size:10px;overflow-wrap:anywhere;max-width:100%}.day-details{margin-top:15px;padding:14px;border:1px solid #355a56;border-radius:14px;background:linear-gradient(140deg,#1d3637,#15232e)}.day-detail-head,.day-payment{display:flex;justify-content:space-between;align-items:center;gap:10px}.day-detail-head button{padding:4px 10px}.day-received{display:grid;gap:3px;margin:12px 0}.day-received strong{font-size:26px;color:var(--accent)}.day-payment{padding:9px 0;border-top:1px solid #ffffff15}.day-payment span{overflow-wrap:anywhere}.day-details h4{margin:12px 0 6px}
+.income-asset{padding:12px 0;border-bottom:1px solid var(--line)}.income-asset:last-child{border:0}.income-asset>strong{font-size:13px}.income-line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0;font-size:13px}.income-line span{color:var(--muted);text-align:right}.income-asset .track{margin-top:8px}
+.csv-upload{display:block;padding:14px;border:1px dashed #477368;border-radius:14px;background:#1a3534;margin:12px 0}.csv-upload input{margin-top:8px}.import-extra{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.import-extra summary{cursor:pointer;font-weight:600}.import-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.import-summary-grid>div{background:#1b303a;border-radius:12px;padding:12px}.import-summary-grid strong{display:block;font-size:19px}#quickImportStatus{font-size:13px;overflow-wrap:anywhere}#importReviewCard{scroll-margin-top:15px}
+.chart-modes{display:flex;gap:6px;margin-top:12px}.chart-modes button{flex:1;font-size:12px;background:#ffffff09;border-color:transparent;padding:8px}.chart-modes .selected{background:#356052;color:#c6f5a1}.chart-period{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}.chart-empty{font-size:13px;color:var(--muted);padding:12px 0}.chartline{margin:8px 0 0}.snapshot{margin-top:10px}.snapshot button{padding:7px 10px}
+.dividend-home{background:linear-gradient(145deg,#20453e,#14232f 80%)}.div-home-head,.div-home-line{display:flex;align-items:center;justify-content:space-between;gap:12px}.div-home-head h3{margin:0}.div-home-head button{font-size:12px;padding:7px}.dividend-home>.big{font-size:34px;margin:6px 0 12px}.div-home-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}.div-home-grid>div{background:#ffffff08;padding:10px;border-radius:10px}.div-home-grid strong,.div-home-line small{display:block}.div-home-line{padding:9px 0;font-size:13px;border-top:1px solid #ffffff12}.div-home-line>div{min-width:0}.div-home-forecast{margin-top:12px}.div-home-forecast p{font-size:12px;margin:4px 0}
+.received-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.received-head h3{margin:0}.received-head select{width:auto;padding:6px 9px}.received-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin:12px 0}.received-bars button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:3px 1px;min-width:0;background:transparent;border-color:transparent}.received-bars button.selected{background:#28483f;border-radius:6px}.received-track{height:96px;width:65%;display:flex;align-items:flex-end;background:#ffffff09;border-radius:4px;overflow:hidden}.received-track>span{width:100%;background:linear-gradient(0deg,#398a77,#b9f66d);border-radius:4px}.received-bars small{font-size:9px;white-space:nowrap}.received-chart>p{font-size:12px}.received-chart .big{margin-top:5px}
+/* Compact mobile navigation and progressive disclosure */
+.tool-menu h2{margin-bottom:8px}.tool-link{display:flex;width:100%;align-items:center;text-align:left;gap:12px;padding:13px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}.tool-link:last-child{border-bottom:0}.tool-mark{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#244940,#1e3644);color:var(--accent);font-size:20px}.tool-label{flex:1;min-width:0}.tool-label strong,.tool-label small{display:block}.tool-label small{font-size:11px;margin-top:3px;color:var(--muted)}.capital-chart{margin-top:12px;border-top:1px solid #ffffff15;padding-top:12px}.capital-chart summary{cursor:pointer;font-size:13px;font-weight:600}.capital-chart .detail-body{padding-top:6px}.dividend-home h3{letter-spacing:-.3px}.received-chart,.dividend-home{overflow:hidden}header h1 small{font-size:10px}button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(max-width:600px){header{margin-bottom:8px}header h1{font-size:18px}header>div:last-child{display:flex;gap:6px}.hero{padding:16px}.hero .big{font-size:34px}.overview-heading{font-size:19px;margin:6px 0 12px}.card{margin-bottom:12px}}@media(prefers-reduced-motion:no-preference){.tool-link{transition:background .16s,transform .16s}.tool-link:active{transform:scale(.985)}}
+.capital-chart summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}.capital-chart summary::-webkit-details-marker{display:none}.capital-chart summary::after{content:'+';color:var(--accent);font-size:20px}.capital-chart[open] summary::after{content:'−'}
+.receipt-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}.receipt-totals>div{background:#ffffff08;padding:10px;border-radius:10px}.receipt-totals strong,.receipt-breakdown{display:block}.receipt-breakdown{font-size:11px;color:var(--muted);margin:3px 0;line-height:1.45}
+.legend p{display:flex;align-items:center;gap:7px}.legend p>.dot{flex:none}.legend p>.allocation-name{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}.legend p>strong{flex:none;margin-left:auto;font-variant-numeric:tabular-nums}.allocation{gap:12px}@media(max-width:380px){.allocation .donut{width:108px;height:108px}.legend p{font-size:12px}}
+.portfolio-summary{background:linear-gradient(125deg,#20483e,#172a3a 85%);border:1px solid #ffffff12;border-radius:16px;padding:14px;margin:12px 0}.portfolio-summary-top{display:grid;grid-template-columns:1fr 1fr;gap:12px}.portfolio-summary-top strong{display:block;font-size:clamp(18px,5vw,25px);font-variant-numeric:tabular-nums;margin-top:3px}.portfolio-summary-bottom{display:flex;flex-wrap:wrap;gap:7px 12px;border-top:1px solid #ffffff14;margin-top:12px;padding-top:10px;font-size:11px;color:#b9c9d4}.portfolio-summary-bottom span:first-child{color:#b9f66d}.position-item .asset-amount{font-variant-numeric:tabular-nums}.position-item .asset-label{min-width:0}.position-item .asset-label strong{overflow-wrap:anywhere}
+
+/* Graphite — calm, minimal, high contrast, consistent across every screen. */
+body{background:var(--canvas);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1060px}header h1{font-weight:680;letter-spacing:-.7px}header>div:first-child>small{font-size:10px;letter-spacing:1.5px}
+.card,.hero,.dividend-home,.portfolio-summary{background:var(--surface);border:1px solid var(--line);box-shadow:none;border-radius:20px}
+.dividend-home{background:linear-gradient(135deg,#1d241b 0%,#181a20 65%);border-color:#353d2e}
+.hero .big,.big{color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}.positive,.dividend-home>.big,.received-chart>.big{color:var(--accent)}.negative,.danger{color:var(--loss)}
+button,input,select,textarea{background:var(--raised);border-color:var(--line);color:var(--text);border-radius:11px}
+button.primary{background:var(--accent);color:#18210e;border-color:transparent;font-weight:700;box-shadow:none}
+#accountButton,.asset-mark,.tool-mark,.trade-buy,.account-avatar{background:var(--accent-bg);color:var(--accent)}
+nav{background:#15171ded;border:1px solid var(--line);box-shadow:none}nav button{background:transparent;color:var(--muted);border:0}nav .active{color:var(--accent);background:var(--accent-bg);box-shadow:none}
+.range button,.chart-modes button{background:transparent;color:var(--muted);border-color:transparent}.range .selected,.chart-modes .selected,.received-bars button.selected{background:var(--accent-bg);color:var(--accent)}
+.div-home-grid>div,.receipt-totals>div,.import-summary-grid>div{background:var(--raised);border:0}.div-home-line,.hero-cost,.capital-chart,.portfolio-summary-bottom{border-color:var(--line)}
+.track,.received-track{background:#292c32}.track div,.received-track>span,.bar{background:var(--accent)}.bar.actual{background:#8597ef}
+.donut>div{background:var(--surface)}.daycell{background:var(--raised);border-color:var(--line)}.daycell.event,button.daycell.day-selected{background:var(--accent-bg)}.daycell.today{border-color:var(--accent)}
+.day-details,.account-profile{background:var(--raised);border-color:var(--line)}#accountDialog,#receiptDialog{background:var(--surface);border-color:var(--line);color:var(--text)}
+.eventrow,td,th,.account-detail,.trade-item,.position-item,.income-asset{border-bottom-color:var(--line)}.event-confirmed{border-left-color:var(--accent)}.event-estimate{border-left-color:#e5bd80}.event-paid{border-left-color:#8597ef}.tag.paid,.paid-calendar{color:#aab8ff}
+.csv-upload{background:#20281c;border-color:#48573c}.trade-sell{background:#292d40;color:#aab8ff}
+.portfolio-summary-bottom{color:var(--muted)}.portfolio-summary-bottom span:first-child{color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:600px){main{padding:16px 14px 104px}.card{padding:16px;margin-bottom:12px;border-radius:18px}nav{border-radius:18px 18px 0 0}.hero .big{font-size:36px}.dividend-home>.big{font-size:38px}}
+.reference-source{display:block;color:var(--accent);font-size:11px;margin-top:3px}.eventrow small{display:block;font-size:11px}.dividend-home .eventrow{font-size:12px}.dividend-home .eventrow>div:last-child{flex:none;max-width:40%}
+.confirmed-amount{text-align:right;flex:none;max-width:42%}.confirmed-amount small{font-size:10px;color:var(--muted)}
+
+.calendar-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:12px 0 4px;color:var(--muted);font-size:11px}.calendar-legend span{display:inline-flex;align-items:center;gap:5px}.calendar-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}.legend-confirmed{background:#b9f66d}.legend-paid{background:#8597ef}.legend-estimated{background:#e5bd80}.calendar-note{font-size:11px;margin:6px 0 12px}
+button.daycell.date-estimated{background:#30281d;border-color:#8c7048}button.daycell.date-paid{background:#252b46;border-color:#8597ef}button.daycell.date-confirmed{background:#2c3b20;border-color:#b9f66d}button.daycell.date-confirmed.date-paid{box-shadow:inset 0 -3px #8597ef}button.daycell.date-confirmed.date-estimated:not(.date-paid){box-shadow:inset 0 -3px #e5bd80}button.daycell.day-selected{outline:2px solid #f2f3f5;outline-offset:1px}button.daycell.today{outline:1px dashed var(--muted);outline-offset:1px}button.daycell.today.day-selected{outline:2px solid #f2f3f5}.day-confirmed{color:#b9f66d;font-weight:650}.day-estimated{color:#e5bd80}.paid-calendar{color:#aab8ff}
+.portfolio-summary{background:transparent;border:0;border-radius:0;padding:0;margin:6px 0}.portfolio-summary-bottom{border-top:0;margin-top:0;padding-top:0}#portfolioValuation .hero{margin-top:0}
+.portfolio-toolbar{gap:8px;flex-wrap:nowrap}.portfolio-toolbar h2{font-size:19px}.position-add{color:var(--accent);background:var(--accent-bg);border:0;font-size:12px;white-space:nowrap}.position-filters{margin:12px 0 4px;padding-bottom:8px;border-bottom:1px solid var(--line)}.position-filters summary{font-size:12px;color:var(--muted);cursor:pointer}.position-filters[open] summary{margin-bottom:10px}.position-filters label{font-size:12px;color:var(--muted)}.position-filters .closed-toggle{margin-bottom:4px}#positionEditor:not([open]){display:none}#positionEditor[open]{margin-top:12px}
+
+/* Graphite Motion: restrained transitions and clear visual hierarchy. */
+body{background:radial-gradient(ellipse at 75% -15%,#202720 0,transparent 32rem),var(--canvas)}
+header h1{letter-spacing:-.9px;font-weight:720}header{margin-bottom:18px}
+.card{border-radius:22px;box-shadow:0 6px 24px #00000012}
+.hero,.dividend-home{background:linear-gradient(145deg,#222b20 0%,#181a1f 65%);border-color:#394333}
+.hero .big,.dividend-home>.big{font-size:clamp(36px,8vw,52px);letter-spacing:-2px;font-weight:680;line-height:1.15}
+.div-home-grid>div{border:1px solid #ffffff08;border-radius:14px;padding:13px}.div-home-grid strong{font-size:19px;letter-spacing:-.4px}
+.div-home-head button{background:#ffffff08;border-color:#ffffff12;color:var(--accent);border-radius:10px}
+.overview-heading{font-size:21px;letter-spacing:-.7px}.card h3{letter-spacing:-.45px}
+nav{background:#17191feF;border:1px solid #343841;box-shadow:0 8px 28px #0005}
+nav button{position:relative;min-width:0;border-radius:13px}nav button svg{width:21px;height:21px}nav .active{background:#293622;color:var(--accent)}nav .active::after{content:'';position:absolute;bottom:3px;left:calc(50% - 9px);width:18px;height:2px;background:var(--accent);border-radius:2px}
+.asset-mark,.tool-mark{border:1px solid #b9f66d18;background:linear-gradient(145deg,#303e25,#232a22)}.asset-label strong{font-size:13px;font-weight:650}.asset-amount strong{font-size:15px;letter-spacing:-.35px}.position-item summary{border-radius:12px}.position-item[open] .asset-details{background:#ffffff03;border-radius:12px;padding:14px 10px 8px;margin-top:12px}.position-filters summary{padding:7px 0}
+.monthhead button{border-radius:12px}.daycell{border-radius:10px}.received-track{border-radius:6px}.received-track>span{border-radius:6px 6px 3px 3px}.donut{box-shadow:0 0 0 1px #ffffff08}
+@media(min-width:601px){nav{justify-content:space-between}nav button{flex:1;padding:13px 10px}}
+@media(max-width:600px){main{padding:16px 14px calc(118px + env(safe-area-inset-bottom,0px))}nav{bottom:max(8px,env(safe-area-inset-bottom,0px));left:10px;right:10px;border-radius:22px;padding:6px;gap:4px}nav button{min-height:62px;padding:8px 2px 12px;font-size:10px;gap:5px}.card{border-radius:20px}.hero .big,.dividend-home>.big{font-size:40px}.overview-heading{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){
+ section:not([hidden]){animation:screen-enter .28s var(--ease) both}
+ @keyframes screen-enter{from{opacity:.5;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+ button,summary,.asset-chevron{transition:background-color .2s,border-color .2s,color .2s,transform .22s var(--ease),box-shadow .2s}
+ button:not(:disabled):active{transform:scale(.965)}
+ nav .active svg{animation:nav-pop .3s var(--ease) both}
+ @keyframes nav-pop{0%{transform:scale(.88)}65%{transform:scale(1.09)}100%{transform:scale(1)}}
+ details[open]>.detail-body,details[open]>.asset-details, .day-details:not([hidden]){animation:detail-enter .25s var(--ease) both}
+ @keyframes detail-enter{from{opacity:.3;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+ .received-track>span{transform-origin:bottom;animation:bar-grow .65s var(--ease) both}
+ @keyframes bar-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+ .portfolio-stroke{stroke-dasharray:1;stroke-dashoffset:0;animation:stroke-reveal .75s var(--ease) both}
+ @keyframes stroke-reveal{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+ .donut{animation:donut-enter .45s var(--ease) both}
+ @keyframes donut-enter{from{opacity:.4;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+}
+@media(hover:hover) and (pointer:fine){button:not(:disabled):hover{border-color:#59634d}nav button:not(.active):hover,.position-item summary:hover,.tool-link:hover{background:#ffffff08}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.chart-inspector{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--raised)}.chart-inspector strong{font-size:20px;letter-spacing:-.4px;color:var(--accent);font-variant-numeric:tabular-nums}.chart-inspector span{font-size:11px;color:var(--muted);margin-left:auto}.interactive-chart{touch-action:pan-y;cursor:crosshair;outline-offset:3px}.interactive-chart:focus-visible{outline:2px solid var(--accent);border-radius:6px}.chart-cursor,.chart-marker{pointer-events:none}.chart-touch-hint{font-size:11px;color:var(--muted);margin:0 0 12px}
+.market-chart-tools{display:grid;gap:6px;margin:6px 0 12px}.market-chart-tools button{color:var(--accent);border-color:#48573c;background:var(--accent-bg);font-size:12px}.market-chart-tools small{font-size:11px;overflow-wrap:anywhere}.market-chart-tools small:empty{display:none}.chart-modes{flex-wrap:wrap}.chart-modes button{min-width:85px}
+.market-asof{display:block;color:var(--muted);font-size:11px;margin:6px 0}.chart-period small{max-width:65%}
+.chart-gain-panel{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;border-top:1px solid var(--line);padding-top:10px;margin-top:6px}.chart-gain-panel small,.chart-gain-panel strong{display:block}.chart-inspector .chart-gain-panel strong{font-size:13px;color:var(--text);font-weight:650}.chart-inspector .chart-gain-panel .positive{color:var(--accent)}.chart-inspector .chart-gain-panel .negative{color:var(--loss)}
+.backup-info{display:grid;gap:4px;padding:12px;margin:10px 0;border-radius:12px;border:1px solid var(--line);background:var(--raised)}.backup-info strong{font-size:13px}.backup-info small:empty{display:none}
+.performance-panel{display:grid;gap:12px}.performance-total{display:grid;gap:4px;padding-bottom:12px;border-bottom:1px solid var(--line)}.performance-total strong{font-size:28px;font-variant-numeric:tabular-nums}.performance-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px}.performance-row strong{white-space:nowrap;font-variant-numeric:tabular-nums}.performance-row span{color:var(--muted)}
+
+/* Emerald — mobile-first visual system, local assets only. */
+html{background:var(--canvas);color-scheme:dark}body{background:var(--canvas);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1000px}header{gap:12px;margin-bottom:8px}header h1{font-size:clamp(20px,4vw,27px);line-height:1.15;letter-spacing:-.8px;margin:5px 0;font-weight:750}header>div:first-child>small{color:var(--muted);letter-spacing:1.8px;font-weight:650}header>div:last-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#accountButton{background:var(--raised);border:1px solid var(--line);border-radius:14px;color:var(--text);min-height:44px}#offlineStatus{font-size:11px;color:var(--muted);margin:7px 0 16px;display:flex;align-items:center;gap:7px}#offlineStatus:before{content:'';width:7px;height:7px;flex:none;border-radius:50%;background:var(--accent)}#offlineStatus[data-offline=true]:before{background:var(--gold)}
+.card,.hero,.dividend-home{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:none;padding:20px;margin-bottom:14px}.dividend-home{background:linear-gradient(145deg,#173b39 0%,#142335 65%);border-color:#2b534e}.hero{background:linear-gradient(150deg,#1b3148,#142335 70%)}.big,.hero .big,.dividend-home>.big{font-variant-numeric:tabular-nums;font-weight:730;letter-spacing:-1.7px}.dividend-home>.big{color:var(--accent);font-size:clamp(36px,8vw,50px)}.card h3,.overview-heading{letter-spacing:-.45px}.div-home-head button{color:var(--accent);background:#153b34;border:1px solid #326259}.div-home-grid{gap:10px}.div-home-grid>div{background:#1b3444;border:1px solid #ffffff0a;border-radius:16px;padding:14px}.div-home-grid strong{font-size:22px;font-variant-numeric:tabular-nums;margin-top:5px}.div-home-line{padding:14px 0;border-color:var(--line)}.confirmed-amount strong{color:var(--accent)}
+button,input,select,textarea{background:var(--raised);color:var(--text);border-color:var(--line);border-radius:12px}button.primary{background:var(--accent);color:#082b23;font-weight:750}button:not(:disabled),summary{min-height:36px}input,select{min-height:44px}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}nav{background:#101c2bee;border-color:#293b50;box-shadow:0 6px 24px #0005}nav button{color:var(--muted);border-radius:15px}nav .active{color:var(--accent);background:var(--accent-bg)}nav .active::after{background:var(--accent)}.range .selected,.chart-modes .selected,.received-bars button.selected{background:var(--accent-bg);color:var(--accent)}.track,.received-track{background:#23364a}.received-track>span,.track div,.bar{background:var(--accent)}.bar.actual{background:var(--blue)}.received-track{border-radius:7px}.received-bars button{min-height:0}.received-chart>.big{color:var(--accent)}.portfolio-stroke{stroke:var(--accent)}.positive,.portfolio-summary-bottom span:first-child{color:var(--accent)}.negative,.danger{color:var(--loss)}
+.asset-mark,.tool-mark,.account-avatar{background:#223549;color:var(--accent);border:1px solid #33475e}.position-item{border-color:var(--line);padding:4px 0}.position-item summary{min-height:58px}.asset-label strong{font-size:14px}.asset-amount strong{font-size:16px}.position-item[open] .asset-details{background:#101e2c}.tool-link{padding:15px 4px;min-height:64px;border-color:var(--line);border-radius:12px}.tool-label small{font-size:12px}.tool-mark{border-radius:13px}.donut>div{background:var(--surface)}
+.monthgrid{gap:5px}button.daycell{background:#182a3c;border:1px solid #273c52;border-radius:10px;min-height:52px;padding:6px;gap:3px}button.daycell.date-confirmed{background:#163e35;border-color:#42e4ac}button.daycell.date-estimated{background:#392e25;border-color:#a87d45}button.daycell.date-paid{background:#233654;border-color:var(--blue)}button.daycell.date-confirmed.date-paid{box-shadow:inset 0 -3px var(--blue)}button.daycell.date-confirmed.date-estimated:not(.date-paid){box-shadow:inset 0 -3px var(--gold)}.day-confirmed{color:var(--accent)}.day-estimated{color:var(--gold)}.paid-calendar{color:#a7c3ff}.legend-confirmed{background:var(--accent)}.legend-estimated{background:var(--gold)}.legend-paid{background:var(--blue)}.day-details{background:#182a3c;border-color:var(--line)}.eventrow{border-bottom-color:var(--line)}.event-confirmed{border-left-color:var(--accent)}.event-estimate{border-left-color:var(--gold)}.event-paid{border-left-color:var(--blue)}
+#accountDialog,#receiptDialog{background:var(--canvas);border:1px solid var(--line);border-radius:24px;color:var(--text);max-height:90dvh}#accountDialog .account-profile{background:var(--surface);border-radius:18px;border:1px solid var(--line);padding:16px}.account-actions,.account-cloud{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.account-actions h3,.account-cloud h3{margin-top:0}.account-detail{border-color:var(--line)}.account-detail summary{padding:12px 0}.account-actions button,.account-cloud button{min-height:44px}.account-actions form{display:grid;gap:10px}.backup-info,.chart-inspector{background:var(--raised);border-color:var(--line)}.csv-upload{background:#153b34;border-color:#326259}
+@media(max-width:600px){main{padding:16px 14px calc(110px + env(safe-area-inset-bottom,0px))}header>div:first-child{flex:1;min-width:145px}header h1{font-size:20px}header>div:last-child{justify-content:flex-end;gap:6px}header>div:last-child>button{padding:9px;font-size:12px}#accountName{max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav{left:10px;right:10px;bottom:max(8px,env(safe-area-inset-bottom,0px));border-radius:23px;padding:6px}nav button{min-height:60px;font-size:11px}.card,.hero,.dividend-home{padding:16px;border-radius:20px}button.daycell{min-height:49px;padding:4px}.day-planned,.paid-calendar{font-size:9px}.div-home-grid strong{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){section:not([hidden]){animation:none}.received-track>span,.portfolio-stroke,.donut{animation:none}}
+
+.home-value{background:linear-gradient(145deg,#1b3148,#142335 75%)}.home-value .big{font-size:clamp(34px,8vw,48px);line-height:1.15;margin:12px 0 6px}.home-value p{margin:0 0 5px;font-size:13px;font-variant-numeric:tabular-nums}.home-value .div-home-head small{max-width:70%;font-size:10px;letter-spacing:.5px}.home-value button{flex:none}.home-value .big{color:var(--text)}
+
+/* Personal themes — retain semantic status colors and accessible contrast. */
+:root:is([data-theme="midnight"],[data-theme="violet"]) .hero,:root:is([data-theme="midnight"],[data-theme="violet"]) .home-value,:root:is([data-theme="midnight"],[data-theme="violet"]) .dividend-home{background:linear-gradient(145deg,var(--raised),var(--surface));border-color:var(--line)}
+:root:is([data-theme="midnight"],[data-theme="violet"]) :is(.div-home-grid>div,.asset-mark,.tool-mark,.account-avatar,button.daycell,.day-details,.position-item[open] .asset-details){background:var(--raised);border-color:var(--line)}
+:root:is([data-theme="midnight"],[data-theme="violet"]) nav{background:var(--surface);border-color:var(--line)}
+:root:is([data-theme="midnight"],[data-theme="violet"]) :is(.div-home-head button,.range .selected,.chart-modes .selected,.received-bars button.selected){background:var(--accent-bg);border-color:var(--line);color:var(--accent)}
+:root:is([data-theme="midnight"],[data-theme="violet"]) button.primary{color:#101625}
+:root:is([data-theme="midnight"],[data-theme="violet"]) button.daycell.date-confirmed{background:#163e35;border-color:#42e4ac}
+:root:is([data-theme="midnight"],[data-theme="violet"]) button.daycell.date-estimated{background:#392e25;border-color:#a87d45}
+:root:is([data-theme="midnight"],[data-theme="violet"]) button.daycell.date-paid{background:#233654;border-color:#729bff}
+.catalog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.catalog-row:last-child{border-bottom:0}.catalog-row>div{flex:1;min-width:0;overflow-wrap:anywhere}.catalog-row small{display:block;color:var(--muted);margin-top:4px}.catalog-row button{flex:none;font-size:12px;min-height:44px}
+.dividend-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.dividend-stat-grid .card{padding:12px;margin:0;background:var(--raised);border-radius:14px}.dividend-stat-grid .big{font-size:clamp(16px,4.5vw,25px);letter-spacing:-.4px;overflow-wrap:anywhere}
+.reminder-home{border-color:var(--line)}.reminder-home h3{margin:0}.reminder-home button{flex:none}.reminder-home p{margin:8px 0 0}.market-cache-note{display:block;color:var(--muted);font-size:11px;margin:6px 0}
+
+.heatmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.heatmap>div{background:color-mix(in srgb,var(--accent) calc(var(--heat)*35%),var(--raised));border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.heatmap strong,.heatmap small{display:block;overflow-wrap:anywhere}.heatmap strong{margin-top:5px;font-variant-numeric:tabular-nums}#rebalanceResult,#assetIncomeHistory,#fiscalSummary{overflow-x:auto}#reports td,#reports th{white-space:normal}#reports h2{margin-top:0;font-size:20px}
+
+.portable-backup{display:grid;gap:10px;border-color:var(--accent);margin-bottom:18px}.portable-backup h3,.portable-backup p{margin:0}.portable-backup button{width:100%;min-height:44px}.portable-backup button:disabled{opacity:.5}.portable-backup #portableStatus{overflow-wrap:anywhere;line-height:1.5}
+
+/* Calendar-first hierarchy: preserve the monthly grid and keep settings secondary. */
+#upcoming .calendar-primary{border-color:color-mix(in srgb,var(--accent) 32%,var(--line));}
+#upcoming .calendar-primary .monthhead h2{font-size:clamp(20px,5vw,26px);font-weight:750;}
+#upcoming #dividendReminderOptions>summary{font-size:14px;color:var(--muted);font-weight:600;}
+
+/* A compact portfolio: valuation, holdings, then optional analysis. */
+#portfolioAnalysis .analysis-item{padding:12px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;background:transparent;box-shadow:none}
+#portfolioAnalysisContent .analysis-item:last-child{border-bottom:0}
+#portfolioAnalysis .analysis-item>summary{font-size:14px;font-weight:600}
+#portfolioAnalysis>.detail-body{padding-top:4px}
+#investmentList #assetCatalogOptions{margin-top:12px;border-top:1px solid var(--line);border-bottom:0;padding:8px 0 0}
+
+/* Liquid Emerald — static gradients, bounded blur and progressive motion.
+   Solid surfaces are the fallback; no external assets or continuous animation. */
+.card{background:linear-gradient(145deg,color-mix(in srgb,var(--raised) 80%,var(--surface)),var(--surface));border-color:color-mix(in srgb,var(--line) 75%,var(--muted));box-shadow:0 10px 24px #00000020,inset 0 1px 0 #ffffff0b}
+:is(.hero,.home-value){background:linear-gradient(140deg,color-mix(in srgb,var(--raised) 80%,var(--liquid-glow)),var(--surface));border-color:color-mix(in srgb,var(--accent) 25%,var(--line))}
+.dividend-home{background:linear-gradient(140deg,color-mix(in srgb,var(--liquid-glow) 60%,var(--surface)),var(--surface));border-color:color-mix(in srgb,var(--accent) 32%,var(--line))}
+#upcoming .calendar-primary{background:linear-gradient(145deg,var(--raised),var(--surface));border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
+#portfolioAnalysis .analysis-item{background:transparent;box-shadow:none;border-color:var(--line)}
+#nav{--nav-index:0;--nav-gap:4px;--nav-pad:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--nav-gap);padding:var(--nav-pad);isolation:isolate;overflow:visible;background:var(--surface);border:1px solid color-mix(in srgb,var(--line) 70%,var(--muted));border-radius:24px;box-shadow:0 12px 32px #0006,inset 0 1px 0 #ffffff16}
+#nav .nav-liquid-indicator{position:absolute;pointer-events:none;z-index:0;top:var(--nav-pad);bottom:var(--nav-pad);left:var(--nav-pad);width:calc((100% - 2 * var(--nav-pad) - 3 * var(--nav-gap))/4);transform:translateX(calc(var(--nav-index) * (100% + var(--nav-gap))));border-radius:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 24%,var(--surface)),var(--accent-bg));border:1px solid color-mix(in srgb,var(--accent) 42%,var(--line));box-shadow:inset 0 1px 0 #ffffff22,0 3px 12px #0002}
+#nav button{z-index:1;min-width:0;background:transparent;border:0;box-shadow:none;min-height:56px}
+#nav button.active{color:var(--accent);background:transparent}
+#nav button.active::after{display:none}
+#nav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#nav button:focus-visible{outline-offset:0}
+@media(max-width:600px){#nav{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom,0px));top:auto}#nav button{font-size:10px;min-height:60px;padding:8px 2px}main{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}}
+@media(min-width:601px){#nav{top:8px}}
+button.daycell.day-selected{outline:2px solid var(--text);outline-offset:1px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+button.daycell.today.day-selected{outline:2px solid var(--text)}
+.received-track>span{background:linear-gradient(0deg,color-mix(in srgb,var(--accent) 55%,var(--surface)),var(--accent))}
+.asset-mark{background:linear-gradient(145deg,var(--raised),var(--accent-bg));border-color:var(--line)}
+@media(prefers-reduced-motion:no-preference){
+ #nav .nav-liquid-indicator{transition:transform 300ms var(--liquid-ease)}
+ #nav button,button.daycell,button.primary{transition:color var(--liquid-duration),background-color var(--liquid-duration),transform 120ms ease}
+ #nav button:active,button.daycell:active,button.primary:active{transform:scale(.97)}
+ #overview:not([hidden]) .received-track>span{animation:bar-grow .45s var(--liquid-ease) both;transform-origin:bottom}
+ #positions:not([hidden]) #portfolioAnalysis[open] [data-overview-detail="capital"][open] .portfolio-stroke{animation:stroke-reveal .6s var(--liquid-ease) both;stroke-dasharray:1;stroke-dashoffset:0}
+ #positions:not([hidden]) #portfolioAnalysis[open] [data-overview-detail="allocation"][open] .donut{animation:donut-enter .3s var(--liquid-ease) both}
+}
+@media(prefers-reduced-motion:reduce){#nav .nav-liquid-indicator{transition:none!important}}
+@media(prefers-contrast:more){#nav{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}.card{border-color:var(--muted)}}
+
+/* Liquid refinement — compact private header, darker canvas, restrained highlights. */
+header{flex-wrap:nowrap;align-items:center;gap:12px}
+header>div:first-child{flex:1;min-width:0}
+header>div:last-child{flex:none;flex-wrap:nowrap;gap:6px}
+header h1{font-size:clamp(19px,4.7vw,27px);letter-spacing:-.7px;line-height:1.2}
+header h1 small{display:inline-block;font-size:10px;font-weight:600;letter-spacing:0;color:var(--muted)}
+#accountButton{position:relative;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--surface);border:1px solid var(--line);box-shadow:inset 0 1px 0 #ffffff12}
+#accountButton .account-header-icon{width:22px;height:22px}
+#accountButton[data-verified="true"]::after{content:'';position:absolute;bottom:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--canvas)}
+#install{max-width:84px;font-size:11px;white-space:normal;line-height:1.2;min-height:44px}
+.card{background:linear-gradient(145deg,color-mix(in srgb,var(--raised) 42%,var(--surface)),var(--surface));border-color:color-mix(in srgb,var(--line) 88%,var(--muted));box-shadow:0 10px 24px #00000028,inset 0 1px 0 #ffffff09}
+:is(.hero,.home-value){background:linear-gradient(145deg,color-mix(in srgb,var(--raised) 65%,var(--surface)),var(--surface));border-color:color-mix(in srgb,var(--line) 90%,var(--accent))}
+.dividend-home{background:linear-gradient(145deg,color-mix(in srgb,var(--liquid-glow) 34%,var(--surface)),var(--surface));border-color:color-mix(in srgb,var(--line) 85%,var(--accent))}
+#upcoming .calendar-primary{border-color:color-mix(in srgb,var(--line) 85%,var(--accent))}
+#positionCards .asset-mark{font-size:11px;font-weight:800;letter-spacing:-.3px;border:1px solid #ffffff24;background:linear-gradient(145deg,#293b4e,#182638);color:#eaf2ff}
+#positionCards .asset-mark[data-brand="vanguard"]{background:linear-gradient(145deg,#692d3a,#3a1c29);color:#ffe0e4}
+#positionCards .asset-mark[data-brand="vaneck"]{background:linear-gradient(145deg,#234b65,#163045);color:#e1f4ff}
+#positionCards .asset-mark[data-brand="wisdomtree"]{background:linear-gradient(145deg,#35564b,#20372f);color:#e1faea}
+#positionCards .asset-mark[data-brand="iberdrola"]{background:linear-gradient(145deg,#2c5942,#17382f);color:#e0ffe8}
+#positionCards .asset-mark[data-brand="viscofan"]{background:linear-gradient(145deg,#36557d,#223449);color:#e5efff}
+#positionCards .asset-mark[data-brand="palantir"]{background:linear-gradient(145deg,#43464d,#22252c);color:#fff}
+@media(prefers-contrast:more){.card,#nav,#accountButton{border-color:var(--muted)}}
+
+/* 0.9.5 Modern Cards — hierarchy, subtle highlights and consistent rhythm. */
+.card{border-radius:var(--card-radius);border-color:var(--card-edge);box-shadow:var(--card-shadow);margin-bottom:16px}
+#overview .modern-valuation,#portfolioValuation .modern-valuation{background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--liquid-glow) 70%,transparent),transparent 80%),linear-gradient(145deg,var(--raised),var(--surface));border-color:color-mix(in srgb,var(--accent) 23%,var(--line));padding:22px}
+.modern-valuation .div-home-head small{font-size:10px;letter-spacing:1px;line-height:1.55;max-width:76%;font-weight:650}
+.modern-valuation .div-home-head button{border-radius:14px;min-height:40px;padding:8px 10px}
+.valuation-symbol{display:grid;place-items:center;flex:none;width:38px;height:38px;background:var(--accent-bg);color:var(--accent);border-radius:14px;font-size:23px}
+#overview .modern-valuation .big,#portfolioValuation .modern-valuation .big{font-size:clamp(34px,9vw,54px);line-height:1.08;letter-spacing:-1.9px;overflow-wrap:anywhere;margin:16px 0 10px}
+.modern-valuation .valuation-result{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;margin:0;font-variant-numeric:tabular-nums}
+.gain-pill{padding:5px 10px;border-radius:20px;font-weight:700;background:var(--accent-bg)}
+.negative .gain-pill{background:#ff80981a}
+.modern-valuation .valuation-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:14px;margin-top:18px}
+.valuation-footer>div{min-width:0;flex:1}
+.valuation-footer small,.valuation-footer strong{display:block}
+.valuation-footer strong{margin-top:5px;font-size:15px;overflow-wrap:anywhere}
+.valuation-source{text-align:right}
+.valuation-source .market-asof{margin:5px 0 0;overflow-wrap:anywhere}
+#overview .dividend-home{background:radial-gradient(ellipse at 5% 0%,color-mix(in srgb,var(--liquid-glow) 65%,transparent),transparent 80%),var(--surface);border-color:color-mix(in srgb,var(--accent) 21%,var(--line));padding:22px}
+.card-heading-icon{display:inline-grid;place-items:center;vertical-align:middle;flex:none;width:32px;height:32px;margin-right:8px;color:var(--accent);background:var(--accent-bg);border-radius:11px;font-size:18px;font-weight:600}
+.dividend-home .div-home-head h3,.received-head h3{display:flex;align-items:center;line-height:1.25;font-size:16px;min-width:0}
+.dividend-home .div-home-head{margin-bottom:18px}
+.dividend-home>.big{font-size:clamp(34px,9vw,50px);line-height:1.1;margin:7px 0 18px}
+.div-home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}
+#overview .div-home-grid>div{background:linear-gradient(145deg,#ffffff09,#ffffff03);border:1px solid #ffffff12;border-radius:18px;padding:14px;min-width:0}
+.mini-symbol{display:block;font-size:18px;line-height:1;color:var(--accent);margin-bottom:10px}
+.div-home-grid strong{font-size:clamp(17px,5vw,25px);overflow-wrap:anywhere}
+.confirmed-payment{gap:10px;justify-content:flex-start}
+.confirmed-payment .confirmed-payment-label{flex:1;min-width:0;overflow-wrap:anywhere}
+.confirmed-payment .asset-mark{width:36px;height:36px;font-size:11px}
+.received-head{margin-bottom:18px}
+.received-head select{border-radius:14px;min-height:40px;flex:none}
+.received-chart .received-bars{padding:12px 0 5px}
+.received-track{width:72%;border-radius:8px}
+.received-track>span{border-radius:8px 8px 3px 3px}
+#overview .dividend-stat-grid .card{border-radius:16px;border:1px solid var(--line);box-shadow:none;padding:12px;background:var(--raised)}
+#investmentList{background:transparent;box-shadow:none;border:0;padding:4px 0}
+#investmentList .portfolio-toolbar,#investmentList>.position-filters{margin-left:4px;margin-right:4px}
+#positionCards{display:grid;gap:9px;margin:12px 0}
+#positionCards .position-item{background:linear-gradient(145deg,var(--raised),var(--surface));border:1px solid var(--card-edge);border-radius:19px;padding:10px 12px;box-shadow:0 5px 16px #00000020;min-width:0}
+#positionCards .position-item summary{gap:9px;min-height:54px}
+#positionCards .asset-mark{width:42px;height:42px;border-radius:13px}
+#positionCards .asset-label strong{font-size:13px;line-height:1.4}
+#positionCards .asset-amount{max-width:44%;overflow-wrap:anywhere}
+#positionCards .asset-amount strong{font-size:15px}
+#positionCards .asset-amount small{font-size:10px}
+#positionCards .asset-chevron{font-size:18px;flex:none}
+#positionCards .asset-details{border:1px solid #ffffff0c;border-radius:14px}
+#portfolioAnalysis .analysis-item{padding:10px 0}
+@media(max-width:360px){#overview .modern-valuation,#portfolioValuation .modern-valuation,#overview .dividend-home{padding:16px}.card-heading-icon{width:26px;height:26px;margin-right:5px}.received-head h3,.dividend-home .div-home-head h3{font-size:14px}#positionCards .position-item{padding:8px}#positionCards .asset-mark{width:34px;height:34px}#positionCards .position-item summary{gap:6px}}
+@media(prefers-reduced-motion:no-preference){#positionCards .position-item summary,.div-home-head button,.received-head select{transition:background-color .18s ease,transform .15s ease}#positionCards .position-item summary:active,.div-home-head button:active{transform:scale(.985)}#positionCards .position-item[open] .asset-details,#portfolioAnalysis[open]>.detail-body{animation:modern-detail-in .18s ease-out both}@keyframes modern-detail-in{from{opacity:.7;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}}
+@media(prefers-contrast:more){.card,#positionCards .position-item{border-color:var(--muted)}}
+
+/* 0.10.0 Liquid Glass: authoritative presentation tokens. Hex fallbacks work
+   without color-mix or backdrop-filter; semantic colors do not change by theme. */
+:root{
+ --canvas:#070E19;--surface:#142333;--raised:#203748;
+ --glass-fallback:#284B4C;--glass-tint:rgba(20,35,51,.68);--orb-primary:#55F2BD4D;--orb-secondary:#91BCFF38;--orb-bottom:#55F2BD3D;--dividend-primary:#55F2BD1F;--dividend-secondary:#91BCFF0F;
+ --primary:#55F2BD;--secondary:#91BCFF;--text:#F6FAFF;--muted:#B5C6D9;
+ --on-primary:#071B19;--accent-bg:#153B34;--line:#41576A;
+ --liquid-glow:#17483D;--liquid-glow-secondary:#20344D;
+ --success:#55F2BD;--warning:#FFD080;--danger:#FF9BAE;--info:#91BCFF;
+ --accent:var(--primary);--loss:var(--danger);--blue:var(--info);--gold:var(--warning);--violet:#CCA9FF;
+ --glass-edge:rgba(255,255,255,.18);--glass-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 10px 24px rgba(0,0,0,.24),0 2px 6px rgba(0,0,0,.12);
+ --card-radius:22px;--card-edge:var(--line);--card-shadow:0 6px 18px #00000028;
+ --radius-xl:26px;--ease:var(--ease-out);--ease-out:cubic-bezier(.22,1,.36,1);--liquid-ease:var(--ease-out);
+ --duration-fast:150ms;--duration-normal:220ms;--duration-chart:300ms;--liquid-duration:var(--duration-normal);
+}
+:root[data-theme="midnight"]{
+ --canvas:#080E21;--surface:#172743;--raised:#23385A;
+ --glass-fallback:#344969;--glass-tint:rgba(23,39,67,.70);--orb-primary:#91B9FF4D;--orb-secondary:#64E4F238;--orb-bottom:#91B9FF3D;--dividend-primary:#91B9FF1F;--dividend-secondary:#64E4F20F;
+ --primary:#91B9FF;--secondary:#64E4F2;--text:#F6FAFF;--muted:#B9C9E5;
+ --on-primary:#091426;--accent:var(--primary);--accent-bg:#233654;--line:#526A8E;
+ --liquid-glow:#223D68;--liquid-glow-secondary:#1D2948;
+}
+:root[data-theme="violet"]{
+ --canvas:#140D23;--surface:#251D39;--raised:#35294D;
+ --glass-fallback:#49395E;--glass-tint:rgba(37,29,57,.68);--orb-primary:#CCA9FF4D;--orb-secondary:#FF9EDC38;--orb-bottom:#CCA9FF3D;--dividend-primary:#CCA9FF1F;--dividend-secondary:#FF9EDC0F;
+ --primary:#CCA9FF;--secondary:#FF9EDC;--text:#FCF7FF;--muted:#D0C2E5;
+ --on-primary:#1B102A;--accent:var(--primary);--accent-bg:#392852;--line:#675780;
+}
+html,body{color:var(--text);background-color:var(--canvas)}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+small,.muted,.empty,th,.market-asof,.chart-period small{color:var(--muted)}
+h1,h2,h3{line-height:1.25;letter-spacing:-.025em}h2{font-size:clamp(20px,5vw,24px);font-weight:750}h3{font-size:17px;font-weight:650}
+.big,strong,.asset-amount{font-variant-numeric:tabular-nums}
+button,input,select,textarea{color:var(--text);background-color:var(--raised);border-color:var(--line)}
+:root button.primary,:root:is([data-theme="midnight"],[data-theme="violet"]) button.primary{background:var(--primary);color:var(--on-primary)}
+.positive,.portfolio-summary-bottom span:first-child,.chart-inspector .chart-gain-panel .positive{color:var(--success)}
+.negative,.danger,.error,.chart-inspector .chart-gain-panel .negative{color:var(--danger)}
+a,.legend-link{color:var(--secondary)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,.interactive-chart:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.card{background:var(--surface);border-color:var(--line);box-shadow:var(--card-shadow);border-radius:var(--card-radius)}
+@media(prefers-contrast:more){
+ .card,button,input,select,textarea{border-color:var(--muted)}
+}
+
+/* Liquid Glass components. Opaque baseline: only nav, header and the visible
+   valuation card may use real blur; modal mode replaces those three with one. */
+/* One viewport-sized static paint layer, behind content. No fixed background
+   attachment, scroll listeners, forced promotion or animated gradients. */
+body{background:var(--canvas);isolation:isolate}
+body::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse 75% 42% at 10% 5%,var(--orb-primary),transparent),
+ radial-gradient(ellipse 70% 53% at 100% 40%,var(--orb-secondary),transparent),
+ radial-gradient(ellipse 85% 43% at 55% 100%,var(--orb-bottom),transparent);
+}
+:root[data-glass="off"] body::before{display:none}
+@media(prefers-contrast:more),(forced-colors:active),(prefers-reduced-transparency:reduce){body::before{display:none}}
+
+main>header,#nav,#overview .modern-valuation,#portfolioValuation .modern-valuation,dialog#accountDialog,dialog#receiptDialog{
+ background:linear-gradient(145deg,rgba(255,255,255,.05),transparent 65%),var(--glass-fallback);
+ border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow);border-radius:var(--radius-xl);
+}
+main>header{padding:14px 16px;margin-bottom:12px;gap:12px}
+header h1{font-size:clamp(19px,4.7vw,27px);font-weight:750;color:var(--text)}
+header h1 small{color:var(--muted);font-size:12px}
+#nav{--nav-pad:6px;--nav-gap:4px;padding:var(--nav-pad);border-radius:24px}
+#nav .nav-liquid-indicator{background:var(--accent-bg);border-color:var(--glass-edge);box-shadow:inset 0 1px 0 #ffffff25,0 3px 12px #0003}
+#nav button{color:var(--muted);font-size:12px;min-height:60px}
+#nav button.active{color:var(--primary)}
+#nav button:focus-visible{outline-offset:0}
+#overview .modern-valuation,#portfolioValuation .modern-valuation{padding:24px;border-radius:28px}
+.modern-valuation .div-home-head small{color:var(--muted);font-size:12px;letter-spacing:.06em}
+#overview .modern-valuation .big,#portfolioValuation .modern-valuation .big{font-size:clamp(36px,9vw,48px);font-weight:750;color:var(--text);line-height:1.12;letter-spacing:-.045em}
+.modern-valuation .valuation-result{font-size:14px}
+.modern-valuation .valuation-footer{border-top:1px solid var(--line);margin-top:20px}
+.gain-pill{background:#102F28;color:var(--success)}
+.negative .gain-pill{background:#392233;color:var(--danger)}
+.valuation-symbol,.card-heading-icon,.mini-symbol{color:var(--primary)}
+ #overview .dividend-home{background:linear-gradient(135deg,var(--dividend-primary),var(--dividend-secondary) 65%,transparent),var(--surface);border-color:var(--glass-edge);box-shadow:var(--glass-shadow);border-radius:26px;padding:24px}
+.dividend-home>.big,.received-chart>.big,.confirmed-amount strong{color:var(--success)}
+#overview .div-home-grid>div{background:var(--raised);border-color:var(--line)}
+#overview .dividend-stat-grid .card{background:var(--raised);border-color:var(--line)}
+.div-home-head button,:root:is([data-theme="midnight"],[data-theme="violet"]) .div-home-head button{background:var(--accent-bg);border-color:var(--glass-edge);color:var(--primary)}
+.card-heading-icon,.tool-mark,.valuation-symbol{background:var(--accent-bg);border:1px solid var(--line)}
+#positionCards .position-item{background:var(--surface);border-color:var(--line);box-shadow:0 3px 10px #0002;border-radius:18px}
+#positionCards .position-item summary{min-height:58px}
+#positionCards .asset-label strong{font-size:14px}
+#positionCards .asset-amount small,.tool-label small{font-size:12px}
+#investmentList{background:transparent;box-shadow:none;border:0}
+#portfolioAnalysis .analysis-item{background:transparent;box-shadow:none}
+button.daycell{background:var(--raised);border-color:var(--line);color:var(--text)}
+button.daycell.date-confirmed,:root:is([data-theme="midnight"],[data-theme="violet"]) button.daycell.date-confirmed{background:#16372E;border-color:var(--success)}
+button.daycell.date-estimated,:root:is([data-theme="midnight"],[data-theme="violet"]) button.daycell.date-estimated{background:#382D22;border-color:var(--warning)}
+button.daycell.date-paid,:root:is([data-theme="midnight"],[data-theme="violet"]) button.daycell.date-paid{background:#233654;border-color:var(--info)}
+.day-confirmed{color:var(--success)}.day-estimated{color:var(--warning)}.paid-calendar{color:var(--info)}
+.legend-confirmed{background:var(--success)}.legend-estimated{background:var(--warning)}.legend-paid{background:var(--info)}
+.event-confirmed{border-left-color:var(--success)}.event-estimate{border-left-color:var(--warning)}.event-paid{border-left-color:var(--info)}
+.day-details,.chart-inspector,.backup-info,.account-actions,.account-cloud,#accountDialog .account-profile{background:var(--surface);border-color:var(--line)}
+.chart-inspector strong{color:var(--primary)}
+.received-track,.track{background:var(--raised)}
+.received-track>span,.track div,.bar{background:linear-gradient(0deg,#267F68,var(--success))}
+.bar.actual{background:var(--info)}
+.portfolio-stroke{stroke:var(--primary)}
+.chart-legend-estimate{color:var(--success)}.chart-legend-actual{color:var(--info)}
+[data-market-warning]{color:var(--warning);background:#30271B;border:1px solid #B18A50;border-radius:12px;padding:10px 12px;font-size:13px}
+[data-market-suspect]{color:var(--warning);font-weight:650}
+[data-market-diagnostics]{border-color:#B18A50}
+[data-market-diagnostics] h3{color:var(--warning)}
+#offlineStatus{font-size:12px;color:var(--muted)}
+#offlineStatus[data-offline=true]:before{background:var(--warning)}
+dialog#receiptDialog{max-width:min(94vw,700px);max-height:90vh;color:var(--text)}
+#receiptDetail img{max-width:100%;height:auto}
+dialog::backdrop{background:#050a14d9;backdrop-filter:none;-webkit-backdrop-filter:none}
+#nav,main>header,.modern-valuation,dialog{backdrop-filter:none;-webkit-backdrop-filter:none}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ /* Shared tint only. The filter rules below are disjoint, so :is() specificity
+    cannot make the valuation radius override the nav or header radius. */
+ :root:not([data-glass="off"]):not(:has(dialog[open])) :is(main>header,#nav,#overview .modern-valuation,#portfolioValuation .modern-valuation),
+ :root:not([data-glass="off"]) :is(#accountDialog,#receiptDialog)[open]{
+  background:linear-gradient(145deg,rgba(255,255,255,.05),transparent 65%),var(--glass-tint);
+ }
+ :root:not([data-glass="off"]):not(:has(dialog[open])) :is(#overview .modern-valuation,#portfolioValuation .modern-valuation){
+  backdrop-filter:blur(16px) saturate(145%);-webkit-backdrop-filter:blur(16px) saturate(145%);
+ }
+ :root:not([data-glass="off"]):not(:has(dialog[open])) #nav,
+ :root:not([data-glass="off"]) :is(#accountDialog,#receiptDialog)[open]{
+  backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);
+ }
+ :root:not([data-glass="off"]):not(:has(dialog[open])) main>header{
+  backdrop-filter:blur(12px) saturate(145%);-webkit-backdrop-filter:blur(12px) saturate(145%);
+ }
+}
+/* Explicit opaque fallback, including browser support for prefixed blur only. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ :is(main>header,#nav,#overview .modern-valuation,#portfolioValuation .modern-valuation,dialog#accountDialog,dialog#receiptDialog){background:var(--glass-fallback)}
+}
+:root[data-glass="off"] :is(main>header,#nav,#overview .modern-valuation,#portfolioValuation .modern-valuation,dialog#accountDialog,dialog#receiptDialog){
+ background:var(--glass-fallback);backdrop-filter:none;-webkit-backdrop-filter:none
+}
+@media(prefers-contrast:more), (forced-colors:active), (prefers-reduced-transparency:reduce){
+ :root :is(main>header,#nav,#overview .modern-valuation,#portfolioValuation .modern-valuation,dialog#accountDialog,dialog#receiptDialog){
+  background:var(--surface)!important;border-color:var(--muted)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+ }
+}
+@media(max-width:600px){
+ main{padding:14px 12px calc(118px + env(safe-area-inset-bottom,0px))}
+ main>header{padding:12px;gap:6px}
+ #nav button{font-size:11px;padding:8px 2px}
+ #overview .modern-valuation,#portfolioValuation .modern-valuation,#overview .dividend-home{padding:18px}
+}
+@media(max-width:360px){
+ main>header{padding:10px}header h1{font-size:19px}
+ #overview .modern-valuation,#portfolioValuation .modern-valuation,#overview .dividend-home{padding:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #nav .nav-liquid-indicator{transition:transform 240ms var(--ease-out)}
+ button,summary,.asset-chevron,#positionCards .position-item summary,.div-home-head button,.received-head select{transition:color 180ms ease-out,background-color 180ms ease-out,border-color 180ms ease-out,transform 150ms var(--ease-out)}
+ #nav button:active,button.daycell:active,button.primary:active,#positionCards .position-item summary:active{transform:scale(.98)}
+ dialog[open]{animation:dialogIn 240ms var(--ease-out) both}
+ details[open]>.detail-body,details[open]>.asset-details,#positionCards .position-item[open] .asset-details,#portfolioAnalysis[open]>.detail-body{animation:modern-detail-in 200ms var(--ease-out) both}
+ #overview:not([hidden]) .received-track>span{animation:bar-grow 280ms var(--ease-out) both}
+ #positions:not([hidden]) #portfolioAnalysis[open] [data-overview-detail="capital"][open] .portfolio-stroke{animation:stroke-reveal 300ms var(--ease-out) both}
+ #positions:not([hidden]) #portfolioAnalysis[open] [data-overview-detail="allocation"][open] .donut{animation:donut-enter 280ms var(--ease-out) both}
+ .track div{transition:width 280ms var(--ease-out)}
+ .chartline polyline{animation:chartReveal 280ms var(--ease-out) both}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+:root[data-glass="off"] #overview .dividend-home{background:var(--surface)}
+@media(prefers-contrast:more),(forced-colors:active),(prefers-reduced-transparency:reduce){:root #overview .dividend-home{background:var(--surface);border-color:var(--muted)}}

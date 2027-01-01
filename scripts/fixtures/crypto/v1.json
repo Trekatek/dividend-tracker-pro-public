@@ -1,0 +1,17 @@
+{
+  "password": "synthetic-test-password",
+  "snapshot": {"p":[],"d":[],"t":[],"h":[],"schemaVersion":1},
+  "portable": {
+    "version":1,
+    "salt":"AAECAwQFBgcICQoLDA0ODw==",
+    "iv":"EBESExQVFhcYGRob",
+    "ciphertext":"5AHlhSRtctgojBuHPvR0zr20L+4qRm02ypR5OxMKpKzvVtsfIC1a0PQtgEUEL0+ba9rbXyFY6qv0eppR/be6"
+  },
+  "vault": {
+    "version":1,
+    "savedAt":"2026-12-31T12:00:00.000Z",
+    "salt":"AAECAwQFBgcICQoLDA0ODw==",
+    "iv":"EBESExQVFhcYGRob",
+    "ciphertext":"5AHlhSRtctgojBuHPvR0zr20L+4qRm02ypR5OxMKpKzvVtsfIC1a0PQtgEUEL0/gH0BpQ2hIeCkM5GaLvFmT"
+  }
+}

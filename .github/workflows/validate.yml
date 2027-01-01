@@ -1,0 +1,54 @@
+name: Validate application
+on:
+  push:
+    branches: [v0.6-import, v0.7-account, security/workers-audit, refactor/native-modules, integration/audit-modular, feature/v0.9-encrypted-sync, feature/v0.9.1-diversification, feature/offline-dividends, feature/easy-account, feature/unified-pwa, feature/pwa-install-fix, feature/offline-market, feature/portable-backup, fix/portable-share, main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate rate limiter registry
+        run: npm run check:rate-limits
+      - run: npm ci --no-audit --no-fund
+      - name: Audit locked dependencies
+        run: npm audit --audit-level=high --json | tee npm-audit.json; exit ${PIPESTATUS[0]}
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: npm-audit-report
+          path: npm-audit.json
+          if-no-files-found: error
+      - run: for file in public/js/*.js public/offline/*.js; do node --check "$file"; done
+      - run: npm test
+      - run: node --test scripts/test-workers.mjs scripts/test-sync.mjs scripts/test-diversification.mjs
+      - run: npm run build
+      - name: Reject deployment with missing namespace
+        shell: bash
+        run: |
+          set -euo pipefail
+          backup="$(mktemp)"
+          cp config/rate-limiters.json "$backup"
+          trap 'cp "$backup" config/rate-limiters.json; rm -f "$backup"' EXIT
+          printf '{}\n' > config/rate-limiters.json
+          if npx wrangler deploy --dry-run --outdir /tmp/dividend-worker-invalid > /tmp/invalid-rate-limit.log 2>&1; then
+            echo "Invalid namespace unexpectedly accepted"
+            exit 1
+          fi
+          grep -F 'MARKET_LIMITER namespace is missing' /tmp/invalid-rate-limit.log
+      - run: npx wrangler deploy --dry-run --outdir /tmp/dividend-worker-dry-run
+      - run: test -s public/vendor/pdf.mjs && test -s public/vendor/pdf.worker.mjs && test -s public/vendor/lang/spa.traineddata.gz && test -s public/vendor/lang/eng.traineddata.gz
+      - run: npm install --no-save --no-audit --no-fund playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-browser.mjs
+
+      - run: node scripts/test-offline.mjs
+
+      - run: node scripts/test-unified-pwa.mjs

@@ -1,0 +1,29 @@
+node_modules/
+public/vendor/*
+!public/vendor/ocr.mjs
+*.log
+
+# Local environment variables and secrets
+.env
+.env.*
+.dev.vars*
+
+# Cloudflare local state
+.wrangler/
+
+# Local personal data and exports
+private-data/
+exports/
+backups/
+receipts/
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Financial documents (keep tracked synthetic JSON fixtures)
+*.pdf
+*.csv
+*.xlsx

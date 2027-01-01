@@ -1,0 +1,4 @@
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), sum=(a,f)=>a.reduce((s,x)=>s+f(x),0), finite=(x,min=0,max=Infinity)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max, dateOK=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s, tickerOK=s=>typeof s==='string'&&s.trim().length>0&&s.length<=60;
+const months=p=>[...new Set(String(p.months).split(',').map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=12))], annual=p=>p.qty*p.div, net=p=>annual(p)*(1-p.tax/100), key='dividend-pro', labels='Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic'.split(' ');
+const form=e=>Object.fromEntries(new FormData(e.target)), today=()=>new Date().toLocaleDateString('sv-SE');
+export {$,esc,sum,finite,dateOK,tickerOK,months,annual,net,key,labels,form,today};
